@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#293245"/>
+      <stop offset="55%" stop-color="#141923"/>
+      <stop offset="100%" stop-color="#090c12"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="260" x2="1040" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5e9f0"/>
+      <stop offset="35%" stop-color="#b6c0cf"/>
+      <stop offset="70%" stop-color="#8792a3"/>
+      <stop offset="100%" stop-color="#5d6675"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="390" y1="230" x2="770" y2="335" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d131d"/>
+      <stop offset="50%" stop-color="#1e2c40"/>
+      <stop offset="100%" stop-color="#0b1018"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.88"/>
+      <stop offset="75%" stop-color="#000000" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="120" rx="460" ry="38" fill="#ffffff" fill-opacity="0.06"/>
+  <ellipse cx="600" cy="535" rx="470" ry="44" fill="url(#floorGlow)"/>
+  <!-- Sports Coupe Silhouette -->
+  <path d="M165 445 C155 415 168 378 210 356 C275 328 355 316 420 272 C495 224 620 218 725 236 C815 252 885 304 972 325 C1026 338 1048 368 1044 415 L1030 452 L960 458 C955 398 905 362 848 362 C790 362 742 398 738 458 L412 458 C408 398 358 362 300 362 C242 362 195 398 190 458 L165 445 Z" fill="url(#body)"/>
+  <!-- Cabin Glass -->
+  <path d="M430 278 C498 234 612 229 708 245 C775 257 826 292 865 318 L404 318 Z" fill="url(#glass)"/>
+  <path d="M608 238 L628 318" stroke="#6d788a" stroke-width="5"/>
+  <!-- Highlight & Trim -->
+  <path d="M235 362 C360 350 670 345 940 356" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="195" cy="368" rx="22" ry="11" fill="#e6f0ff" fill-opacity="0.9"/>
+  <rect x="980" y="346" width="52" height="10" rx="5" fill="#ef4444"/>
+  <!-- Front & Rear Wheels -->
+  <g transform="translate(300 458)">
+    <circle r="76" fill="#0d1016"/>
+    <circle r="54" fill="#232a36" stroke="#9aa5b5" stroke-width="4"/>
+    <circle r="22" fill="#dc2626"/>
+    <circle r="14" fill="#12161f"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <g transform="translate(848 458)">
+    <circle r="78" fill="#0d1016"/>
+    <circle r="56" fill="#232a36" stroke="#9aa5b5" stroke-width="4"/>
+    <circle r="22" fill="#dc2626"/>
+    <circle r="14" fill="#12161f"/>
+    <path d="M0-52 V52 M-52 0 H52 M-36-36 L36 36 M36-36 L-36 36" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // GT SILVER COUPE</text>
+</svg>

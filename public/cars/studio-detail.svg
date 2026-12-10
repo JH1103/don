@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#273042"/>
+      <stop offset="60%" stop-color="#111622"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </radialGradient>
+    <linearGradient id="caliper" x1="650" y1="230" x2="770" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <!-- Close-up Forged Wheel & Ceramic Brake Caliper -->
+  <g transform="translate(600 355)">
+    <circle r="245" fill="#090b10" stroke="#1f2937" stroke-width="6"/>
+    <circle r="192" fill="#111827" stroke="#64748b" stroke-width="6"/>
+    <!-- Rotor -->
+    <circle r="142" fill="#1e293b" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 8"/>
+    <circle r="120" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 10"/>
+    <!-- Red Performance Caliper -->
+    <path d="M88 -115 C140 -75 158 15 128 88 L84 72 C104 18 96 -48 56 -84 Z" fill="url(#caliper)" stroke="#fca5a5" stroke-width="2"/>
+    <!-- 10-Spoke Forged Alloy Rim -->
+    <g stroke="#cbd5e1" stroke-width="14" stroke-linecap="round">
+      <line x1="0" y1="-186" x2="0" y2="186"/>
+      <line x1="-186" y1="0" x2="186" y2="0"/>
+      <line x1="-132" y1="-132" x2="132" y2="132"/>
+      <line x1="132" y1="-132" x2="-132" y2="132"/>
+      <line x1="-70" y1="-172" x2="70" y2="172"/>
+    </g>
+    <circle r="48" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+    <circle r="18" fill="#38bdf8"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // FORGED ALLOY &amp; BRAKE DETAIL</text>
+</svg>

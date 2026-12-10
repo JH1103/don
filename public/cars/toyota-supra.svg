@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#38301b"/>
+      <stop offset="55%" stop-color="#19160d"/>
+      <stop offset="100%" stop-color="#090806"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="260" x2="1040" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15"/>
+      <stop offset="45%" stop-color="#eab308"/>
+      <stop offset="85%" stop-color="#ca8a04"/>
+      <stop offset="100%" stop-color="#854d0e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="420" y1="230" x2="820" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c0e14"/>
+      <stop offset="50%" stop-color="#222a3a"/>
+      <stop offset="100%" stop-color="#0a0c10"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="118" rx="450" ry="32" fill="#fde047" fill-opacity="0.09"/>
+  <ellipse cx="600" cy="536" rx="465" ry="42" fill="url(#floorGlow)"/>
+  <!-- Long-hood Sports Coupe -->
+  <path d="M150 445 C144 410 162 374 214 352 C295 322 390 315 470 264 C545 222 668 220 765 245 C845 268 915 304 995 316 C1038 322 1054 360 1042 414 L1022 454 L956 460 C950 398 902 362 844 362 C786 362 738 398 733 460 L412 460 C407 398 359 362 301 362 C243 362 195 398 190 460 L150 445 Z" fill="url(#body)"/>
+  <path d="M480 268 C550 232 665 230 748 252 C800 266 840 294 872 318 L446 318 Z" fill="url(#glass)"/>
+  <path d="M230 364 C400 352 720 344 970 348" stroke="#fef9c3" stroke-opacity="0.55" stroke-width="3"/>
+  <path d="M168 374 L242 356 L226 376 Z" fill="#f8fafc"/>
+  <rect x="985" y="338" width="46" height="10" rx="5" fill="#ef4444"/>
+  <g transform="translate(301 460)">
+    <circle r="76" fill="#0b0c10"/>
+    <circle r="54" fill="#17191e" stroke="#64748b" stroke-width="3"/>
+    <circle r="20" fill="#dc2626"/>
+    <circle r="11" fill="#0f1116"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#94a3b8" stroke-width="4"/>
+  </g>
+  <g transform="translate(844 460)">
+    <circle r="76" fill="#0b0c10"/>
+    <circle r="54" fill="#17191e" stroke="#64748b" stroke-width="3"/>
+    <circle r="20" fill="#dc2626"/>
+    <circle r="11" fill="#0f1116"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#94a3b8" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // NITRO MANUAL COUPE</text>
+</svg>

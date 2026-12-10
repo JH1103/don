@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#2c3340"/>
+      <stop offset="55%" stop-color="#141820"/>
+      <stop offset="100%" stop-color="#080a0e"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="220" x2="1040" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="45%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="400" y1="210" x2="950" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e14"/>
+      <stop offset="55%" stop-color="#1f2c3d"/>
+      <stop offset="100%" stop-color="#090d12"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="540" rx="475" ry="42" fill="url(#floorGlow)"/>
+  <!-- Luxury Hybrid Crossover SUV -->
+  <path d="M158 446 C154 400 172 350 226 328 L372 296 L442 222 C495 198 690 196 868 214 C942 222 992 272 1030 330 C1048 362 1044 415 1030 448 L958 456 C952 390 904 354 846 354 C788 354 740 390 735 456 L412 456 C407 390 359 354 301 354 C243 354 195 390 190 456 L158 446 Z" fill="url(#body)"/>
+  <path d="M454 228 C515 208 690 206 854 222 C912 230 948 268 972 304 L402 304 Z" fill="url(#glass)"/>
+  <path d="M618 208 L624 304 M792 214 L796 304" stroke="#475569" stroke-width="6"/>
+  <path d="M225 344 C410 334 740 332 992 340" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/>
+  <path d="M174 358 L244 342 L226 364 Z" fill="#f8fafc"/>
+  <rect x="978" y="328" width="54" height="10" rx="5" fill="#ef4444"/>
+  <g transform="translate(301 456)">
+    <circle r="80" fill="#090b10"/>
+    <circle r="54" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+    <circle r="18" fill="#0ea5e9"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <g transform="translate(846 456)">
+    <circle r="80" fill="#090b10"/>
+    <circle r="54" fill="#1e293b" stroke="#94a3b8" stroke-width="4"/>
+    <circle r="18" fill="#0ea5e9"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // HYBRID LUXURY CROSSOVER</text>
+</svg>

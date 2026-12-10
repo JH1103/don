@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#1f352e"/>
+      <stop offset="55%" stop-color="#0f1a18"/>
+      <stop offset="100%" stop-color="#070b0b"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="250" x2="1050" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="40%" stop-color="#047857"/>
+      <stop offset="80%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="400" y1="220" x2="940" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#081014"/>
+      <stop offset="55%" stop-color="#1a2c32"/>
+      <stop offset="100%" stop-color="#070e12"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="115" rx="460" ry="34" fill="#34d399" fill-opacity="0.08"/>
+  <ellipse cx="600" cy="536" rx="480" ry="42" fill="url(#floorGlow)"/>
+  <!-- Performance Touring Wagon -->
+  <path d="M148 442 C145 405 162 365 215 344 C295 322 360 302 425 250 C490 220 790 218 935 232 C985 240 1015 288 1038 342 C1050 370 1046 418 1030 456 L965 460 C960 398 912 362 854 362 C796 362 748 398 743 460 L404 460 C399 398 351 362 293 362 C235 362 187 398 182 460 L148 442 Z" fill="url(#body)"/>
+  <path d="M438 256 C500 230 785 228 920 242 C956 250 976 286 988 318 L398 318 Z" fill="url(#glass)"/>
+  <path d="M608 232 L616 318 M780 232 L788 318" stroke="#064e3b" stroke-width="6"/>
+  <path d="M225 352 C410 340 760 338 996 346" stroke="#a7f3d0" stroke-opacity="0.45" stroke-width="3"/>
+  <path d="M168 370 L238 356 L220 374 Z" fill="#fef08a"/>
+  <rect x="988" y="336" width="48" height="12" rx="4" fill="#ef4444"/>
+  <g transform="translate(293 460)">
+    <circle r="75" fill="#0a0d10"/>
+    <circle r="54" fill="#1c2228" stroke="#d4af37" stroke-width="3"/>
+    <circle r="20" fill="#dc2626"/>
+    <circle r="11" fill="#0f1419"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#9ca3af" stroke-width="4"/>
+  </g>
+  <g transform="translate(854 460)">
+    <circle r="75" fill="#0a0d10"/>
+    <circle r="54" fill="#1c2228" stroke="#d4af37" stroke-width="3"/>
+    <circle r="20" fill="#dc2626"/>
+    <circle r="11" fill="#0f1419"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#9ca3af" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // PERFORMANCE TOURING</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#273348"/>
+      <stop offset="58%" stop-color="#131924"/>
+      <stop offset="100%" stop-color="#080b10"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="250" x2="1050" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="40%" stop-color="#475569"/>
+      <stop offset="75%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="360" y1="225" x2="840" y2="325" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0f18"/>
+      <stop offset="55%" stop-color="#1d2d44"/>
+      <stop offset="100%" stop-color="#0a0f18"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="115" rx="480" ry="34" fill="#38bdf8" fill-opacity="0.08"/>
+  <ellipse cx="600" cy="536" rx="475" ry="42" fill="url(#floorGlow)"/>
+  <!-- EV Fastback Sedan -->
+  <path d="M150 442 C145 405 162 365 215 344 C288 320 355 298 425 252 C505 210 660 208 778 242 C858 265 935 304 1020 326 C1055 338 1060 375 1050 424 L1030 456 L965 460 C960 400 912 364 855 364 C798 364 750 400 745 460 L405 460 C400 400 352 364 295 364 C238 364 190 400 185 460 L150 442 Z" fill="url(#body)"/>
+  <path d="M435 258 C515 220 658 218 762 248 C820 266 868 294 900 318 L392 318 Z" fill="url(#glass)"/>
+  <path d="M620 226 L630 318" stroke="#475569" stroke-width="5"/>
+  <path d="M225 352 C410 342 740 340 990 350" stroke="#94a3b8" stroke-opacity="0.5" stroke-width="3"/>
+  <path d="M168 370 L236 356 L220 374 Z" fill="#e0f2fe"/>
+  <rect x="992" y="338" width="54" height="9" rx="4" fill="#f43f5e"/>
+  <g transform="translate(295 460)">
+    <circle r="74" fill="#0b0e14"/>
+    <circle r="52" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
+    <circle r="18" fill="#ef4444"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-48 V48 M-48 0 H48 M-34-34 L34 34 M34-34 L-34 34" stroke="#94a3b8" stroke-width="4"/>
+  </g>
+  <g transform="translate(855 460)">
+    <circle r="74" fill="#0b0e14"/>
+    <circle r="52" fill="#1e293b" stroke="#64748b" stroke-width="4"/>
+    <circle r="18" fill="#ef4444"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-48 V48 M-48 0 H48 M-34-34 L34 34 M34-34 L-34 34" stroke="#94a3b8" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // STEALTH EV FASTBACK</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#22352c"/>
+      <stop offset="55%" stop-color="#101916"/>
+      <stop offset="100%" stop-color="#070a09"/>
+    </radialGradient>
+    <linearGradient id="body" x1="150" y1="220" x2="1040" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3f6251"/>
+      <stop offset="50%" stop-color="#284638"/>
+      <stop offset="100%" stop-color="#172a21"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="400" y1="205" x2="960" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#091014"/>
+      <stop offset="60%" stop-color="#1a2c34"/>
+      <stop offset="100%" stop-color="#091014"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="542" rx="480" ry="44" fill="url(#floorGlow)"/>
+  <!-- Adventure Electric SUV -->
+  <path d="M165 444 L168 352 C170 328 192 312 245 306 L370 296 L430 218 C448 198 475 192 520 192 L955 196 C996 198 1020 222 1030 278 L1042 365 L1035 446 L960 456 C954 390 904 352 844 352 C784 352 735 390 730 456 L418 456 C413 390 364 352 304 352 C244 352 195 390 190 456 L165 444 Z" fill="url(#body)"/>
+  <path d="M446 218 C458 206 485 204 525 204 L942 208 C974 210 992 232 1000 288 L398 292 Z" fill="url(#glass)"/>
+  <path d="M610 205 L610 292 M795 206 L795 292" stroke="#172a21" stroke-width="8"/>
+  <!-- Full-width EV lightbar -->
+  <rect x="168" y="328" width="125" height="10" rx="5" fill="#e0f2fe"/>
+  <rect x="1002" y="328" width="38" height="10" rx="5" fill="#ef4444"/>
+  <!-- Cladding & Wheels -->
+  <g transform="translate(304 456)">
+    <circle r="84" fill="#090c0f"/>
+    <circle r="54" fill="#1e242a" stroke="#6b7280" stroke-width="4"/>
+    <circle r="18" fill="#f59e0b"/>
+    <circle r="10" fill="#111827"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#9ca3af" stroke-width="5"/>
+  </g>
+  <g transform="translate(844 456)">
+    <circle r="84" fill="#090c0f"/>
+    <circle r="54" fill="#1e242a" stroke="#6b7280" stroke-width="4"/>
+    <circle r="18" fill="#f59e0b"/>
+    <circle r="10" fill="#111827"/>
+    <path d="M0-50 V50 M-50 0 H50 M-35-35 L35 35 M35-35 L-35 35" stroke="#9ca3af" stroke-width="5"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // ADVENTURE ELECTRIC SUV</text>
+</svg>

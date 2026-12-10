@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#2c2d35"/>
+      <stop offset="55%" stop-color="#14151a"/>
+      <stop offset="100%" stop-color="#07080a"/>
+    </radialGradient>
+    <linearGradient id="body" x1="160" y1="180" x2="1030" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3f434e"/>
+      <stop offset="45%" stop-color="#1f2128"/>
+      <stop offset="100%" stop-color="#0d0e12"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="400" y1="185" x2="960" y2="295" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#080c12"/>
+      <stop offset="60%" stop-color="#1d2736"/>
+      <stop offset="100%" stop-color="#080c12"/>
+    </linearGradient>
+    <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <ellipse cx="600" cy="542" rx="480" ry="44" fill="url(#floorGlow)"/>
+  <!-- Boxy Luxury 4x4 SUV -->
+  <path d="M175 446 L175 344 C175 316 196 300 245 298 L372 292 L416 190 C424 176 442 172 478 172 L958 172 C988 172 1004 188 1008 220 L1020 446 L952 454 C946 388 898 352 838 352 C778 352 730 388 725 454 L424 454 C419 388 371 352 311 352 C251 352 203 388 198 454 L175 446 Z" fill="url(#body)" stroke="#4b5563" stroke-width="2"/>
+  <rect x="1020" y="274" width="32" height="128" rx="10" fill="#181a20" stroke="#4b5563" stroke-width="2"/>
+  <path d="M432 192 L952 192 C972 192 982 204 986 232 L992 288 L392 288 Z" fill="url(#glass)"/>
+  <path d="M604 192 L604 288 M792 192 L792 288" stroke="#111318" stroke-width="10"/>
+  <line x1="210" y1="322" x2="998" y2="322" stroke="#64748b" stroke-width="4"/>
+  <circle cx="204" cy="346" r="18" fill="#0f172a" stroke="#e2e8f0" stroke-width="4"/>
+  <rect x="990" y="346" width="26" height="14" rx="4" fill="#ef4444"/>
+  <g transform="translate(311 454)">
+    <circle r="84" fill="#080a0d"/>
+    <circle r="56" fill="#181b20" stroke="#9ca3af" stroke-width="4"/>
+    <circle r="18" fill="#38bdf8"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-52 V52 M-52 0 H52 M-36-36 L36 36 M36-36 L-36 36" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <g transform="translate(838 454)">
+    <circle r="84" fill="#080a0d"/>
+    <circle r="56" fill="#181b20" stroke="#9ca3af" stroke-width="4"/>
+    <circle r="18" fill="#38bdf8"/>
+    <circle r="10" fill="#0f172a"/>
+    <path d="M0-52 V52 M-52 0 H52 M-36-36 L36 36 M36-36 L-36 36" stroke="#cbd5e1" stroke-width="4"/>
+  </g>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // OBSIDIAN 4X4 ELECTRIC</text>
+</svg>

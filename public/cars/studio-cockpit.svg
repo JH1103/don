@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" fill="none">
+  <defs>
+    <linearGradient id="cabin" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="50%" stop-color="#0b111c"/>
+      <stop offset="100%" stop-color="#05070c"/>
+    </linearGradient>
+    <linearGradient id="dash" x1="120" y1="260" x2="1080" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="50%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="560" y1="220" x2="900" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#cabin)"/>
+  <!-- Windshield Glow -->
+  <path d="M120 70 H1080 L1010 265 H190 Z" fill="#1e293b" fill-opacity="0.35"/>
+  <!-- Dashboard Arch -->
+  <path d="M80 390 C160 260 390 220 600 220 C830 220 1040 265 1120 390 V620 H80 Z" fill="url(#dash)" stroke="#334155" stroke-width="3"/>
+  <!-- Digital Cluster -->
+  <rect x="245" y="270" width="260" height="120" rx="18" fill="#090d16" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="2"/>
+  <circle cx="325" cy="330" r="36" stroke="#38bdf8" stroke-width="5" stroke-dasharray="165 65"/>
+  <circle cx="425" cy="330" r="36" stroke="#f59e0b" stroke-width="5" stroke-dasharray="140 90"/>
+  <text x="310" y="336" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="18" font-weight="700">0</text>
+  <text x="408" y="336" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="16" font-weight="700">READY</text>
+  <!-- Center Infotainment Display -->
+  <rect x="575" y="235" width="330" height="165" rx="16" fill="url(#screen)" stroke="#475569" stroke-width="2"/>
+  <path d="M610 340 Q685 265 760 315 T875 280" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="760" cy="315" r="7" fill="#38bdf8"/>
+  <text x="605" y="272" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="14" font-weight="600">VEHICLE TELEMETRY &amp; NAVIGATION</text>
+  <!-- Steering Wheel -->
+  <circle cx="375" cy="435" r="145" fill="none" stroke="#1e293b" stroke-width="28"/>
+  <circle cx="375" cy="435" r="145" fill="none" stroke="#475569" stroke-width="3"/>
+  <circle cx="375" cy="435" r="46" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+  <path d="M245 435 H330 M420 435 H505 M375 480 V565" stroke="#1e293b" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="375" cy="292" r="7" fill="#ef4444"/>
+  <!-- Ambient Lighting Strip -->
+  <path d="M120 420 C360 385 840 385 1080 420" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="3"/>
+  <text x="56" y="662" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="3">APEXLANE STUDIO // DIGITAL COCKPIT VIEW</text>
+</svg>
