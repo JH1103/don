@@ -1,4 +1,5 @@
-import { promises as fs } from "node:fs";
+import { constants as fsConstants, promises as fs } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { SEED_DATABASE } from "../seed-data";
 import type {
@@ -12,10 +13,53 @@ import type {
 } from "../types";
 import type { MarketplaceRepository } from "./repository";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "marketplace.json");
+const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+const LOCAL_DB_FILE = path.join(LOCAL_DATA_DIR, "marketplace.json");
+const TMP_DB_FILE = path.join(os.tmpdir(), "apexlane-marketplace.json");
 
 let writeQueue: Promise<unknown> = Promise.resolve();
+let resolvedDbFile: string | null = null;
+let memoryDbFallback: MarketplaceDatabase | null = null;
+
+function isValidDatabase(value: unknown): value is MarketplaceDatabase {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<MarketplaceDatabase>;
+  return Array.isArray(candidate.listings) && Array.isArray(candidate.inquiries);
+}
+
+function isReadOnlyError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const code = (err as { code?: string }).code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
+
+async function tryReadJson(filePath: string): Promise<MarketplaceDatabase | null> {
+  try {
+    const raw = await fs.readFile(filePath, "utf-8");
+    const parsed: unknown = JSON.parse(raw);
+    return isValidDatabase(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeFileWithRetry(filePath: string, payload: string): Promise<void> {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await fs.writeFile(filePath, payload, "utf-8");
+      return;
+    } catch (err) {
+      lastError = err;
+      if (isReadOnlyError(err)) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
 
 function slugify(value: string): string {
   return value
@@ -32,41 +76,78 @@ function enqueueWrite<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function ensureDbFile(): Promise<MarketplaceDatabase> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    const raw = await fs.readFile(DB_FILE, "utf-8");
-    const parsed = JSON.parse(raw) as MarketplaceDatabase;
-    if (
-      parsed &&
-      Array.isArray(parsed.listings) &&
-      Array.isArray(parsed.inquiries)
-    ) {
-      return parsed;
-    }
-  } catch {
-    // Seed fresh database if missing or unreadable
+  if (memoryDbFallback) {
+    return memoryDbFallback;
   }
 
-  await fs.writeFile(DB_FILE, JSON.stringify(SEED_DATABASE, null, 2), "utf-8");
-  return structuredClone(SEED_DATABASE);
+  if (resolvedDbFile) {
+    const existing = await tryReadJson(resolvedDbFile);
+    if (existing) return existing;
+  }
+
+  // Prefer writable local data/marketplace.json in self-hosted / local dev
+  const localExisting = await tryReadJson(LOCAL_DB_FILE);
+  try {
+    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+    await fs.access(LOCAL_DATA_DIR, fsConstants.W_OK);
+    if (localExisting) {
+      resolvedDbFile = LOCAL_DB_FILE;
+      return localExisting;
+    }
+    const seeded = structuredClone(SEED_DATABASE);
+    await writeFileWithRetry(LOCAL_DB_FILE, JSON.stringify(seeded, null, 2));
+    resolvedDbFile = LOCAL_DB_FILE;
+    return seeded;
+  } catch (err) {
+    if (!isReadOnlyError(err)) {
+      throw err;
+    }
+  }
+
+  // Fallback to OS temp directory on read-only serverless hosts (e.g. Vercel /var/task)
+  const tmpExisting = await tryReadJson(TMP_DB_FILE);
+  if (tmpExisting) {
+    resolvedDbFile = TMP_DB_FILE;
+    return tmpExisting;
+  }
+
+  const initialData = localExisting
+    ? structuredClone(localExisting)
+    : structuredClone(SEED_DATABASE);
+
+  try {
+    await writeFileWithRetry(TMP_DB_FILE, JSON.stringify(initialData, null, 2));
+    resolvedDbFile = TMP_DB_FILE;
+    return initialData;
+  } catch {
+    memoryDbFallback = initialData;
+    return memoryDbFallback;
+  }
 }
 
 async function saveDbFile(db: MarketplaceDatabase): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const payload = JSON.stringify(db, null, 2);
+  if (memoryDbFallback) {
+    memoryDbFallback = db;
+    return;
+  }
 
-  // Write directly with brief retry for transient Windows file-watcher / AV locks
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const payload = JSON.stringify(db, null, 2);
+  const targetFile = resolvedDbFile ?? LOCAL_DB_FILE;
+
+  try {
+    await writeFileWithRetry(targetFile, payload);
+    resolvedDbFile = targetFile;
+  } catch (err) {
+    if (!isReadOnlyError(err)) {
+      throw err;
+    }
     try {
-      await fs.writeFile(DB_FILE, payload, "utf-8");
-      return;
-    } catch (err) {
-      lastError = err;
-      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+      await writeFileWithRetry(TMP_DB_FILE, payload);
+      resolvedDbFile = TMP_DB_FILE;
+    } catch {
+      memoryDbFallback = db;
     }
   }
-  throw lastError;
 }
 
 export function filterAndSortListings(
