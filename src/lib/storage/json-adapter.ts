@@ -53,9 +53,20 @@ async function ensureDbFile(): Promise<MarketplaceDatabase> {
 
 async function saveDbFile(db: MarketplaceDatabase): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
-  const tempFile = `${DB_FILE}.tmp`;
-  await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf-8");
-  await fs.rename(tempFile, DB_FILE);
+  const payload = JSON.stringify(db, null, 2);
+
+  // Write directly with brief retry for transient Windows file-watcher / AV locks
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await fs.writeFile(DB_FILE, payload, "utf-8");
+      return;
+    } catch (err) {
+      lastError = err;
+      await new Promise((resolve) => setTimeout(resolve, 60 * (attempt + 1)));
+    }
+  }
+  throw lastError;
 }
 
 export function filterAndSortListings(

@@ -11,6 +11,11 @@ import type {
   ListingStatus,
 } from "@/lib/types";
 
+function getErrorMessage(err: unknown): string {
+  if (err instanceof Error && err.message) return err.message;
+  return "Unknown server error";
+}
+
 export interface ActionResult<T> {
   ok: boolean;
   data?: T;
@@ -43,7 +48,10 @@ export async function createListingAction(
     return { ok: true, data: created };
   } catch (err) {
     console.error("createListingAction failed:", err);
-    return { ok: false, error: "Failed to publish listing. Please try again." };
+    return {
+      ok: false,
+      error: `Failed to publish listing: ${getErrorMessage(err)}`,
+    };
   }
 }
 
@@ -69,7 +77,10 @@ export async function updateListingAction(
     return { ok: true, data: updated };
   } catch (err) {
     console.error("updateListingAction failed:", err);
-    return { ok: false, error: "Could not update listing." };
+    return {
+      ok: false,
+      error: `Could not update listing: ${getErrorMessage(err)}`,
+    };
   }
 }
 
@@ -97,7 +108,10 @@ export async function deleteListingAction(
     return { ok: true, data: { id } };
   } catch (err) {
     console.error("deleteListingAction failed:", err);
-    return { ok: false, error: "Failed to remove listing." };
+    return {
+      ok: false,
+      error: `Failed to remove listing: ${getErrorMessage(err)}`,
+    };
   }
 }
 
@@ -127,7 +141,10 @@ export async function createInquiryAction(
     return { ok: true, data: inquiry };
   } catch (err) {
     console.error("createInquiryAction failed:", err);
-    return { ok: false, error: "Could not send inquiry. Please try again." };
+    return {
+      ok: false,
+      error: `Could not send inquiry: ${getErrorMessage(err)}`,
+    };
   }
 }
 
@@ -145,6 +162,9 @@ export async function updateInquiryStatusAction(
     return { ok: true, data: updated };
   } catch (err) {
     console.error("updateInquiryStatusAction failed:", err);
-    return { ok: false, error: "Could not update inquiry status." };
+    return {
+      ok: false,
+      error: `Could not update inquiry status: ${getErrorMessage(err)}`,
+    };
   }
 }

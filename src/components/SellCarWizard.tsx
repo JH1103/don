@@ -138,39 +138,47 @@ export function SellCarWizard() {
   const handlePublish = () => {
     setError(null);
     startTransition(async () => {
-      const res = await createListingAction({
-        make,
-        model,
-        trim,
-        year,
-        price,
-        mileage,
-        bodyType,
-        fuelType,
-        transmission,
-        drivetrain,
-        exteriorColor,
-        interiorColor,
-        engine,
-        horsepower,
-        zeroToSixty,
-        rangeOrMpg,
-        vin,
-        location,
-        sellerType,
-        sellerName,
-        images: resolvedImages,
-        highlights,
-        features,
-        description,
-      });
+      try {
+        const res = await createListingAction({
+          make,
+          model,
+          trim,
+          year,
+          price,
+          mileage,
+          bodyType,
+          fuelType,
+          transmission,
+          drivetrain,
+          exteriorColor,
+          interiorColor,
+          engine,
+          horsepower,
+          zeroToSixty,
+          rangeOrMpg,
+          vin,
+          location,
+          sellerType,
+          sellerName,
+          images: resolvedImages,
+          highlights,
+          features,
+          description,
+        });
 
-      if (!res.ok || !res.data) {
-        setError(res.error ?? "Failed to publish listing.");
-        return;
+        if (!res.ok || !res.data) {
+          setError(res.error ?? "Failed to publish listing.");
+          return;
+        }
+
+        router.push(`/cars/${res.data.id}`);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? `Failed to publish listing: ${err.message}`
+            : "Failed to publish listing. Please try again."
+        );
       }
-
-      router.push(`/cars/${res.data.id}`);
     });
   };
 
