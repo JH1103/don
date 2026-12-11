@@ -1,9 +1,11 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { MarketplaceBrowser } from "@/components/MarketplaceBrowser";
-import { getCachedListings } from "@/lib/storage";
+import { marketplaceRepo } from "@/lib/storage";
 
 async function InventoryLoader() {
-  const listings = await getCachedListings();
+  await connection();
+  const listings = await marketplaceRepo.getListings();
   return <MarketplaceBrowser initialListings={listings} />;
 }
 

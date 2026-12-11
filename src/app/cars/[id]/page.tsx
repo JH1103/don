@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { CarCard } from "@/components/CarCard";
 import { CarDetailActions } from "@/components/CarDetailActions";
@@ -11,7 +12,7 @@ import {
   formatListingDate,
   formatMileage,
 } from "@/lib/format";
-import { getCachedListingById, getCachedListings } from "@/lib/storage";
+import { getCachedListings, marketplaceRepo } from "@/lib/storage";
 
 export async function generateStaticParams() {
   const listings = await getCachedListings();
@@ -23,10 +24,11 @@ async function CarDetailContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { id } = await params;
   const [car, allListings] = await Promise.all([
-    getCachedListingById(id),
-    getCachedListings(),
+    marketplaceRepo.getListingById(id),
+    marketplaceRepo.getListings(),
   ]);
 
   if (!car) {

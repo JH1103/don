@@ -1,9 +1,11 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { CompareView } from "@/components/CompareView";
-import { getCachedListings } from "@/lib/storage";
+import { marketplaceRepo } from "@/lib/storage";
 
 async function CompareLoader() {
-  const listings = await getCachedListings();
+  await connection();
+  const listings = await marketplaceRepo.getListings();
   return <CompareView allListings={listings} />;
 }
 

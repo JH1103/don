@@ -1,9 +1,11 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { SavedView } from "@/components/SavedView";
-import { getCachedListings } from "@/lib/storage";
+import { marketplaceRepo } from "@/lib/storage";
 
 async function SavedLoader() {
-  const listings = await getCachedListings();
+  await connection();
+  const listings = await marketplaceRepo.getListings();
   return <SavedView allListings={listings} />;
 }
 
