@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { CompareTray } from "@/components/CompareTray";
@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ApexLane — Multi-Seller Car Marketplace",
+  title: "ApexLane — Quality Used Cars",
   description:
-    "Buy and sell inspected vehicles from verified dealerships and private owners. Compare specs, estimate financing, and schedule test drives.",
+    "Browse quality used cars. View details, compare options, and contact us directly on WhatsApp if you're interested.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -38,25 +38,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <div>
                 <p className="text-base font-bold text-white">ApexLane</p>
                 <p className="mt-1 text-xs text-slate-400">
-                  Multi-seller automotive marketplace for dealerships &amp;
-                  private owners.
+                  Quality used cars. Browse and contact us on WhatsApp.
                 </p>
               </div>
               <div className="flex flex-wrap gap-5 text-xs font-medium">
                 <Link href="/" className="hover:text-white">
-                  Browse Inventory
-                </Link>
-                <Link href="/sell" className="hover:text-white">
-                  Sell Your Car
+                  Browse Cars
                 </Link>
                 <Link href="/compare" className="hover:text-white">
-                  Compare Vehicles
+                  Compare
                 </Link>
                 <Link href="/saved" className="hover:text-white">
-                  Saved Favorites
+                  Saved
                 </Link>
                 <Link href="/dashboard" className="hover:text-white">
-                  Seller Dashboard
+                  Admin
                 </Link>
               </div>
             </div>

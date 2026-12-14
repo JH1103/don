@@ -1,13 +1,18 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+  createAdminSessionToken,
+  isAdminAuthenticated,
+  verifyAdminPassword,
+} from "@/lib/admin-auth";
+import { ADMIN_COOKIE_NAME } from "@/lib/site-config";
 import { marketplaceRepo } from "@/lib/storage";
 import type {
   CarListing,
-  CreateInquiryInput,
   CreateListingInput,
-  Inquiry,
-  InquiryStatus,
   ListingStatus,
 } from "@/lib/types";
 
@@ -22,10 +27,47 @@ export interface ActionResult<T> {
   error?: string;
 }
 
+async function assertAdmin() {
+  const ok = await isAdminAuthenticated();
+  if (!ok) {
+    throw new Error("Unauthorized. Admin login required.");
+  }
+}
+
+export async function adminLoginAction(formData: FormData): Promise<void> {
+  const password = String(formData.get("password") ?? "");
+  const nextPath = String(formData.get("next") ?? "/dashboard");
+
+  if (!verifyAdminPassword(password)) {
+    const safeNext = nextPath.startsWith("/") ? nextPath : "/dashboard";
+    redirect(`/admin/login?error=1&next=${encodeURIComponent(safeNext)}`);
+  }
+
+  const token = createAdminSessionToken();
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+
+  const safeNext = nextPath.startsWith("/") ? nextPath : "/dashboard";
+  redirect(safeNext);
+}
+
+export async function adminLogoutAction(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE_NAME);
+  redirect("/");
+}
+
 export async function createListingAction(
   input: CreateListingInput
 ): Promise<ActionResult<CarListing>> {
   try {
+    await assertAdmin();
     if (!input.make.trim() || !input.model.trim() || !input.sellerName.trim()) {
       return { ok: false, error: "Make, model, and seller name are required." };
     }
@@ -60,6 +102,7 @@ export async function updateListingAction(
   patch: Partial<Pick<CarListing, "status" | "price" | "featured">>
 ): Promise<ActionResult<CarListing>> {
   try {
+    await assertAdmin();
     if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 1000)) {
       return { ok: false, error: "Price must be at least $1,000." };
     }
@@ -95,6 +138,7 @@ export async function deleteListingAction(
   id: string
 ): Promise<ActionResult<{ id: string }>> {
   try {
+    await assertAdmin();
     const deleted = await marketplaceRepo.deleteListing(id);
     if (!deleted) {
       return { ok: false, error: "Listing not found." };
@@ -111,60 +155,6 @@ export async function deleteListingAction(
     return {
       ok: false,
       error: `Failed to remove listing: ${getErrorMessage(err)}`,
-    };
-  }
-}
-
-export async function createInquiryAction(
-  input: CreateInquiryInput
-): Promise<ActionResult<Inquiry>> {
-  try {
-    if (!input.buyerName.trim() || !input.buyerEmail.trim() || !input.message.trim()) {
-      return {
-        ok: false,
-        error: "Name, email, and message are required to contact the seller.",
-      };
-    }
-    if (
-      input.type === "offer" &&
-      (input.offerAmount === undefined || !Number.isFinite(input.offerAmount) || input.offerAmount < 500)
-    ) {
-      return { ok: false, error: "Please enter a valid offer amount." };
-    }
-
-    const inquiry = await marketplaceRepo.createInquiry(input);
-    if (!inquiry) {
-      return { ok: false, error: "Vehicle listing could not be found." };
-    }
-    updateTag("inquiries");
-    revalidatePath("/dashboard");
-    return { ok: true, data: inquiry };
-  } catch (err) {
-    console.error("createInquiryAction failed:", err);
-    return {
-      ok: false,
-      error: `Could not send inquiry: ${getErrorMessage(err)}`,
-    };
-  }
-}
-
-export async function updateInquiryStatusAction(
-  id: string,
-  status: InquiryStatus
-): Promise<ActionResult<Inquiry>> {
-  try {
-    const updated = await marketplaceRepo.updateInquiryStatus(id, status);
-    if (!updated) {
-      return { ok: false, error: "Inquiry not found." };
-    }
-    updateTag("inquiries");
-    revalidatePath("/dashboard");
-    return { ok: true, data: updated };
-  } catch (err) {
-    console.error("updateInquiryStatusAction failed:", err);
-    return {
-      ok: false,
-      error: `Could not update inquiry status: ${getErrorMessage(err)}`,
     };
   }
 }

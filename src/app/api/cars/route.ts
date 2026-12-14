@@ -1,5 +1,6 @@
-import { revalidateTag } from "next/cache";
+﻿import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { marketplaceRepo } from "@/lib/storage";
 import type {
   BodyType,
@@ -46,6 +47,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const authed = await isAdminAuthenticated();
+  if (!authed) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const body = (await request.json()) as CreateListingInput;
     if (!body?.make || !body?.model || !body?.sellerName || !body?.price) {

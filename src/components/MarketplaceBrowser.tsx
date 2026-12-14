@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -52,7 +52,7 @@ export function MarketplaceBrowser({
   );
   const [sellerType, setSellerType] = useState<SellerType | "all">("all");
   const [statusFilter, setStatusFilter] = useState<ListingStatus | "all">(
-    "all"
+    "available"
   );
   const [maxPrice, setMaxPrice] = useState<string>("");
   const [minYear, setMinYear] = useState<string>("");
@@ -148,7 +148,7 @@ export function MarketplaceBrowser({
     (fuelType !== "all" ? 1 : 0) +
     (transmission !== "all" ? 1 : 0) +
     (sellerType !== "all" ? 1 : 0) +
-    (statusFilter !== "all" ? 1 : 0) +
+    (statusFilter !== "available" ? 1 : 0) +
     (maxPrice ? 1 : 0) +
     (minYear ? 1 : 0) +
     (maxMileage ? 1 : 0);
@@ -160,42 +160,35 @@ export function MarketplaceBrowser({
     setFuelType("all");
     setTransmission("all");
     setSellerType("all");
-    setStatusFilter("all");
+    setStatusFilter("available");
     setMaxPrice("");
     setMinYear("");
     setMaxMileage("");
     setSort("featured");
   };
 
-  const dealerCount = initialListings.filter(
-    (c) => c.sellerType === "dealer"
-  ).length;
-  const privateCount = initialListings.filter(
-    (c) => c.sellerType === "private"
-  ).length;
-
   return (
     <div>
-      {/* Hero Showroom Search Section */}
+      {/* Hero Section */}
       <section className="relative overflow-hidden bg-slate-950 text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(56,189,248,0.18),_transparent_50%),radial-gradient(circle_at_bottom_left,_rgba(14,165,233,0.12),_transparent_45%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(56,189,248,0.18),_transparent_50%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.12),_transparent_45%)]"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
-                <span>Verified Dealerships &amp; Private Owners</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+                <span>Hand-picked cars · Direct owner contact</span>
               </div>
               <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Find your next drive,{" "}
-                <span className="text-sky-400">priced transparently.</span>
+                Find your next car.{" "}
+                <span className="text-sky-400">Message me on WhatsApp.</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
-                Browse inspected vehicles from certified dealerships and vetted
-                private sellers. Compare specs side-by-side, estimate monthly
-                payments, and book a test drive in minutes.
+                Browse the cars I have for sale. See full details and photos,
+                compare options, and if you&apos;re interested just tap the
+                WhatsApp button to chat with me directly.
               </p>
 
               {/* Hero Search Input */}
@@ -209,61 +202,47 @@ export function MarketplaceBrowser({
                     className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
                   >
                     <circle cx="11" cy="11" r="7" />
-                    <path
-                      strokeLinecap="round"
-                      d="m20 20-3.5-3.5"
-                    />
+                    <path strokeLinecap="round" d="m20 20-3.5-3.5" />
                   </svg>
                   <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search make, model, city, EV, or trim (e.g. Porsche, Austin, Manual)..."
+                    placeholder="Search make, model, year, or keyword (e.g. Honda, SUV, 2022)..."
                     className="w-full rounded-xl border border-slate-700 bg-slate-900/90 py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-slate-400 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30"
                   />
                 </div>
-                <Link
-                  href="/sell"
+                <a
+                  href="#inventory"
                   className="inline-flex items-center justify-center rounded-xl bg-sky-500 px-6 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
                 >
-                  List Your Car
-                </Link>
+                  Browse Cars
+                </a>
               </div>
 
               {/* Quick Filter Pills */}
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setSellerType("all")}
+                  onClick={() => setStatusFilter("available")}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    sellerType === "all"
+                    statusFilter === "available"
                       ? "bg-white text-slate-950"
                       : "border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500"
                   }`}
                 >
-                  All Sellers ({initialListings.length})
+                  Available now
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSellerType("dealer")}
+                  onClick={() => setStatusFilter("all")}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    sellerType === "dealer"
-                      ? "bg-sky-500 text-slate-950"
+                    statusFilter === "all"
+                      ? "bg-white text-slate-950"
                       : "border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500"
                   }`}
                 >
-                  Certified Dealers ({dealerCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSellerType("private")}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                    sellerType === "private"
-                      ? "bg-emerald-400 text-slate-950"
-                      : "border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500"
-                  }`}
-                >
-                  Private Owners ({privateCount})
+                  All listings ({initialListings.length})
                 </button>
                 <button
                   type="button"
@@ -278,7 +257,7 @@ export function MarketplaceBrowser({
                       : "border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500"
                   }`}
                 >
-                  ⚡ Electric Only
+                  ⚡ Electric only
                 </button>
               </div>
             </div>
@@ -289,24 +268,24 @@ export function MarketplaceBrowser({
                 <div className="overflow-hidden rounded-xl bg-slate-950">
                   <img
                     src="/cars/porsche-911.svg"
-                    alt="Featured Showroom Vehicle"
+                    alt="Featured vehicle"
                     className="aspect-[16/10] w-full object-cover"
                   />
                 </div>
                 <div className="mt-3 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                      Marketplace Spotlight
+                      Direct from owner
                     </p>
                     <p className="text-base font-bold text-white">
-                      Instant Financing &amp; Test Drives
+                      See something you like? WhatsApp me.
                     </p>
                   </div>
                   <Link
                     href="/compare"
                     className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
                   >
-                    Compare Tool →
+                    Compare →
                   </Link>
                 </div>
               </div>
@@ -316,7 +295,7 @@ export function MarketplaceBrowser({
       </section>
 
       {/* Main Inventory Section */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <section id="inventory" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         {/* Body Style Quick Bar + Sort Controls */}
         <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -378,7 +357,7 @@ export function MarketplaceBrowser({
             <div className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <h2 className="text-sm font-bold text-slate-950">
-                  Filter Inventory
+                  Filter Cars
                 </h2>
                 {(activeFilterCount > 0 || query) && (
                   <button
@@ -407,24 +386,6 @@ export function MarketplaceBrowser({
                         {m === "all" ? "All Makes" : m}
                       </option>
                     ))}
-                  </select>
-                </div>
-
-                {/* Seller Type */}
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                    Seller Type
-                  </label>
-                  <select
-                    value={sellerType}
-                    onChange={(e) =>
-                      setSellerType(e.target.value as SellerType | "all")
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
-                  >
-                    <option value="all">Dealers &amp; Private Sellers</option>
-                    <option value="dealer">Verified Dealers Only</option>
-                    <option value="private">Private Sellers Only</option>
                   </select>
                 </div>
 
@@ -481,6 +442,7 @@ export function MarketplaceBrowser({
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                   >
                     <option value="">No Price Limit</option>
+                    <option value="20000">Up to $20,000</option>
                     <option value="40000">Up to $40,000</option>
                     <option value="60000">Up to $60,000</option>
                     <option value="85000">Up to $85,000</option>
@@ -505,6 +467,8 @@ export function MarketplaceBrowser({
                       <option value="2024">2024+</option>
                       <option value="2023">2023+</option>
                       <option value="2022">2022+</option>
+                      <option value="2020">2020+</option>
+                      <option value="2018">2018+</option>
                     </select>
                   </div>
                   <div>
@@ -521,6 +485,7 @@ export function MarketplaceBrowser({
                       <option value="10000">&lt; 10,000</option>
                       <option value="20000">&lt; 20,000</option>
                       <option value="50000">&lt; 50,000</option>
+                      <option value="100000">&lt; 100,000</option>
                     </select>
                   </div>
                 </div>
@@ -537,8 +502,8 @@ export function MarketplaceBrowser({
                     }
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                   >
-                    <option value="all">All Statuses</option>
                     <option value="available">Available Now</option>
+                    <option value="all">All Statuses</option>
                     <option value="reserved">Reserved</option>
                     <option value="sold">Sold</option>
                   </select>
@@ -555,7 +520,7 @@ export function MarketplaceBrowser({
                 <span className="font-bold text-slate-950">
                   {filteredListings.length}
                 </span>{" "}
-                {filteredListings.length === 1 ? "vehicle" : "vehicles"}
+                {filteredListings.length === 1 ? "car" : "cars"}
                 {maxPrice && (
                   <span className="ml-1 text-slate-500">
                     under {formatCurrency(Number(maxPrice))}
@@ -577,7 +542,7 @@ export function MarketplaceBrowser({
             {filteredListings.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
                 <p className="text-lg font-bold text-slate-900">
-                  No vehicles match your current filters
+                  No cars match your filters
                 </p>
                 <p className="mt-1 text-sm text-slate-500">
                   Try widening your price, mileage, or body style criteria.

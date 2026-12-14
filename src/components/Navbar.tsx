@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,7 +14,6 @@ export function Navbar() {
     { href: "/", label: "Browse Cars" },
     { href: "/compare", label: "Compare", badge: compareIds.length },
     { href: "/saved", label: "Saved", badge: favorites.length },
-    { href: "/dashboard", label: "Seller Dashboard" },
   ];
 
   return (
@@ -42,7 +41,7 @@ export function Navbar() {
               ApexLane
             </span>
             <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-500">
-              Multi-Seller Auto Market
+              Quality Used Cars
             </span>
           </div>
         </Link>
@@ -76,10 +75,11 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/sell"
-            className="hidden rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 sm:inline-flex sm:items-center sm:gap-1.5"
+            href="/dashboard"
+            className="hidden rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex sm:items-center"
+            title="Admin dashboard"
           >
-            <span>+ Sell Your Car</span>
+            Admin
           </Link>
 
           <button
@@ -142,11 +142,11 @@ export function Navbar() {
               );
             })}
             <Link
-              href="/sell"
+              href="/dashboard"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-semibold text-white"
+              className="mt-2 rounded-xl border border-slate-200 px-4 py-2.5 text-center text-sm font-semibold text-slate-700"
             >
-              + Sell Your Car
+              Admin
             </Link>
           </div>
         </div>

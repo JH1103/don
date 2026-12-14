@@ -5,13 +5,13 @@ import { Suspense } from "react";
 import { CarCard } from "@/components/CarCard";
 import { CarDetailActions } from "@/components/CarDetailActions";
 import { FinancingCalculator } from "@/components/FinancingCalculator";
-import { InquiryForm } from "@/components/InquiryForm";
 import { VehicleGallery } from "@/components/VehicleGallery";
 import {
   formatCurrency,
   formatListingDate,
   formatMileage,
 } from "@/lib/format";
+import { getWhatsappUrl } from "@/lib/site-config";
 import { getCachedListings, marketplaceRepo } from "@/lib/storage";
 
 export async function generateStaticParams() {
@@ -58,6 +58,9 @@ async function CarDetailContent({
     { label: "Location", value: car.location },
   ];
 
+  const waMessage = Hi, I'm interested in the  () listed on ApexLane. Is it still available?;
+  const waUrl = getWhatsappUrl(waMessage);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
@@ -88,11 +91,7 @@ async function CarDetailContent({
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      car.sellerType === "dealer"
-                        ? "bg-sky-100 text-sky-800"
-                        : "bg-emerald-100 text-emerald-800"
-                    }`}
+                    className={ounded-full px-2.5 py-0.5 text-xs font-semibold }
                   >
                     {car.sellerType === "dealer"
                       ? "Verified Dealership"
@@ -190,7 +189,7 @@ async function CarDetailContent({
           <FinancingCalculator vehiclePrice={car.price} />
         </div>
 
-        {/* Right Sticky Seller & Inquiry Sidebar */}
+        {/* Right Sticky Seller & Contact Sidebar */}
         <aside className="space-y-5 lg:col-span-4">
           <div className="sticky top-24 space-y-5">
             {/* Seller Profile Card */}
@@ -236,12 +235,33 @@ async function CarDetailContent({
               </div>
             </div>
 
-            <InquiryForm
-              carId={car.id}
-              carTitle={car.title}
-              askingPrice={car.price}
-              sellerName={car.sellerName}
-            />
+            {/* WhatsApp Contact Card */}
+            <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                Interested in this car?
+              </p>
+              <h3 className="mt-1 text-lg font-bold text-slate-950">
+                Chat with the seller on WhatsApp
+              </h3>
+              <p className="mt-2 text-sm text-slate-600">
+                Ask about availability, condition, viewing, or price. Your
+                message will include this car&apos;s details.
+              </p>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                  <path d="M20.52 3.48A11.94 11.94 0 0 0 12.02 0C5.4 0 .02 5.37.02 11.98c0 2.11.55 4.17 1.6 5.99L0 24l6.2-1.62a11.95 11.95 0 0 0 5.8 1.48h.01c6.61 0 11.99-5.38 11.99-11.99 0-3.2-1.25-6.21-3.48-8.39ZM12.01 21.85h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.68.96.98-3.58-.24-.37a9.86 9.86 0 0 1-1.52-5.28c0-5.46 4.45-9.9 9.92-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.85-9.96 9.85Zm5.45-7.4c-.3-.15-1.77-.87-2.05-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+                </svg>
+                Message on WhatsApp
+              </a>
+              <p className="mt-3 text-center text-[11px] text-slate-500">
+                Opens WhatsApp with a pre-filled message about this car.
+              </p>
+            </div>
           </div>
         </aside>
       </div>

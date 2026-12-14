@@ -1,21 +1,19 @@
-import { connection } from "next/server";
+﻿import { connection } from "next/server";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/DashboardClient";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { marketplaceRepo } from "@/lib/storage";
 
 async function DashboardLoader() {
   await connection();
-  const [listings, inquiries] = await Promise.all([
-    marketplaceRepo.getListings(),
-    marketplaceRepo.getInquiries(),
-  ]);
+  const authed = await isAdminAuthenticated();
+  if (!authed) {
+    redirect("/admin/login?next=/dashboard");
+  }
+  const listings = await marketplaceRepo.getListings();
 
-  return (
-    <DashboardClient
-      initialListings={listings}
-      initialInquiries={inquiries}
-    />
-  );
+  return <DashboardClient initialListings={listings} />;
 }
 
 export default function DashboardPage() {
