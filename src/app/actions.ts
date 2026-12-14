@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createAdminSessionToken,
@@ -36,6 +36,28 @@ async function assertAdmin() {
   }
 }
 
+async function shouldUseSecureCookie(): Promise<boolean> {
+  if (process.env.NODE_ENV !== "production") return false;
+  const h = await headers();
+  const proto = h.get("x-forwarded-proto");
+  if (proto === "https") return true;
+  if (proto === "http") return false;
+  const host = (h.get("host") ?? "").toLowerCase();
+  if (host.startsWith("localhost") || host.startsWith("127.0.0.1")) return false;
+  return true;
+}
+
+async function setAdminSessionCookie(token: string) {
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: await shouldUseSecureCookie(),
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
+
 export async function adminLoginAction(formData: FormData): Promise<void> {
   const password = String(formData.get("password") ?? "");
   const nextPath = String(formData.get("next") ?? "/dashboard");
@@ -47,14 +69,7 @@ export async function adminLoginAction(formData: FormData): Promise<void> {
   }
 
   const token = createAdminSessionToken();
-  const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  await setAdminSessionCookie(token);
 
   const safeNext = nextPath.startsWith("/") ? nextPath : "/dashboard";
   redirect(safeNext);
@@ -93,16 +108,9 @@ export async function changeAdminPasswordAction(
 
   await setStoredAdminPassword(newPassword);
 
-  // Re-issue session token (secret may derive from env; token remains valid, but refresh anyway)
+  // Refresh session token
   const token = createAdminSessionToken();
-  const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  await setAdminSessionCookie(token);
 
   redirect("/dashboard?pw=changed");
 }
