@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
-  adminLogoutAction,
   changeAdminPasswordAction,
   deleteListingAction,
   updateListingAction,
@@ -109,7 +108,7 @@ export function DashboardClient({
           >
             + Add New Car
           </Link>
-          <form action={adminLogoutAction}>
+          <form action="/api/admin/logout" method="post">
             <button
               type="submit"
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
