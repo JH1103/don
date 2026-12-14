@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+﻿import { cacheLife, cacheTag } from "next/cache";
 import { JsonMarketplaceRepository } from "./json-adapter";
 import type { CarFilterParams, CarListing } from "../types";
 import type { MarketplaceRepository } from "./repository";
@@ -15,17 +15,17 @@ export const marketplaceRepo: MarketplaceRepository =
 export async function getCachedListings(
   filters?: CarFilterParams
 ): Promise<CarListing[]> {
-  "use cache";
-  cacheTag("cars");
-  cacheLife("minutes");
+  // "use cache"; // disabled because cacheComponents is off
+  // cacheTag("cars");
+  // cacheLife("minutes");
   return marketplaceRepo.getListings(filters);
 }
 
 export async function getCachedListingById(
   id: string
 ): Promise<CarListing | null> {
-  "use cache";
-  cacheTag("cars", `car-${id}`);
-  cacheLife("minutes");
+  // "use cache";
+  // cacheTag("cars", `car-${id}`);
+  // cacheLife("minutes");
   return marketplaceRepo.getListingById(id);
 }

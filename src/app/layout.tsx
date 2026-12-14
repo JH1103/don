@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
 import { CompareTray } from "@/components/CompareTray";
 import { MarketplaceProvider } from "@/components/MarketplaceProvider";
 import { Navbar } from "@/components/Navbar";
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-slate-50 text-slate-900">
         <MarketplaceProvider>
-          <Navbar />
+          <Suspense fallback={<div className="h-16 border-b border-slate-200 bg-white" />}>
+            <Navbar />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <CompareTray />
           <footer className="mt-16 border-t border-slate-200 bg-slate-950 text-slate-300">

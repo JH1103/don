@@ -58,12 +58,11 @@ async function CarDetailContent({
     { label: "Location", value: car.location },
   ];
 
-  const waMessage = Hi, I'm interested in the  () listed on ApexLane. Is it still available?;
+  const waMessage = `Hi, I'm interested in the ${car.title} (${formatCurrency(car.price)}) listed on ApexLane. Is it still available?`;
   const waUrl = getWhatsappUrl(waMessage);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-2 text-xs font-medium text-slate-500">
         <Link href="/" className="hover:text-slate-900">
           Browse Inventory
@@ -71,35 +70,27 @@ async function CarDetailContent({
         <span>/</span>
         <span>{car.make}</span>
         <span>/</span>
-        <span className="truncate font-semibold text-slate-900">
-          {car.title}
-        </span>
+        <span className="truncate font-semibold text-slate-900">{car.title}</span>
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left Main Column */}
         <div className="space-y-8 lg:col-span-8">
-          <VehicleGallery
-            images={car.images}
-            title={car.title}
-            status={car.status}
-          />
+          <VehicleGallery images={car.images} title={car.title} status={car.status} />
 
-          {/* Title & Highlights Card */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={ounded-full px-2.5 py-0.5 text-xs font-semibold }
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      car.sellerType === "dealer"
+                        ? "bg-sky-100 text-sky-800"
+                        : "bg-emerald-100 text-emerald-800"
+                    }`}
                   >
-                    {car.sellerType === "dealer"
-                      ? "Verified Dealership"
-                      : "Private Owner"}
+                    {car.sellerType === "dealer" ? "Verified Dealership" : "Private Owner"}
                   </span>
-                  <span className="text-xs text-slate-400">
-                    Listed {formatListingDate(car.createdAt)}
-                  </span>
+                  <span className="text-xs text-slate-400">Listed {formatListingDate(car.createdAt)}</span>
                 </div>
                 <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
                   {car.title}
@@ -119,7 +110,6 @@ async function CarDetailContent({
               </div>
             </div>
 
-            {/* History & Inspection Badges */}
             {car.highlights.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
                 {car.highlights.map((badge) => (
@@ -134,28 +124,17 @@ async function CarDetailContent({
               </div>
             )}
 
-            {/* Seller Overview */}
             <div className="mt-5 border-t border-slate-100 pt-4">
-              <h2 className="text-sm font-bold text-slate-950">
-                Vehicle Overview
-              </h2>
-              <p className="mt-2 leading-relaxed text-slate-600">
-                {car.description}
-              </p>
+              <h2 className="text-sm font-bold text-slate-950">Vehicle Overview</h2>
+              <p className="mt-2 leading-relaxed text-slate-600">{car.description}</p>
             </div>
           </div>
 
-          {/* Technical Specifications */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-950">
-              Specifications &amp; Provenance
-            </h2>
+            <h2 className="text-lg font-bold text-slate-950">Specifications &amp; Provenance</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="rounded-xl bg-slate-50 px-3.5 py-2.5"
-                >
+                <div key={spec.label} className="rounded-xl bg-slate-50 px-3.5 py-2.5">
                   <span className="block text-[11px] font-medium uppercase tracking-wider text-slate-400">
                     {spec.label}
                   </span>
@@ -168,9 +147,7 @@ async function CarDetailContent({
 
             {car.features.length > 0 && (
               <div className="mt-6 border-t border-slate-100 pt-5">
-                <h3 className="text-sm font-bold text-slate-950">
-                  Notable Equipment &amp; Options
-                </h3>
+                <h3 className="text-sm font-bold text-slate-950">Notable Equipment &amp; Options</h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {car.features.map((feat) => (
                     <span
@@ -185,25 +162,18 @@ async function CarDetailContent({
             )}
           </div>
 
-          {/* Financing Calculator */}
           <FinancingCalculator vehiclePrice={car.price} />
         </div>
 
-        {/* Right Sticky Seller & Contact Sidebar */}
         <aside className="space-y-5 lg:col-span-4">
           <div className="sticky top-24 space-y-5">
-            {/* Seller Profile Card */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    {car.sellerType === "dealer"
-                      ? "Dealer Showroom"
-                      : "Private Seller"}
+                    {car.sellerType === "dealer" ? "Dealer Showroom" : "Private Seller"}
                   </span>
-                  <h2 className="text-lg font-bold text-slate-950">
-                    {car.sellerName}
-                  </h2>
+                  <h2 className="text-lg font-bold text-slate-950">{car.sellerName}</h2>
                 </div>
                 <span className="rounded-xl bg-slate-950 px-2.5 py-1 text-xs font-bold text-amber-400">
                   ★ {car.sellerRating.toFixed(1)}
@@ -213,15 +183,11 @@ async function CarDetailContent({
               <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs">
                 <div>
                   <span className="block text-slate-400">Location</span>
-                  <span className="font-semibold text-slate-800">
-                    {car.location}
-                  </span>
+                  <span className="font-semibold text-slate-800">{car.location}</span>
                 </div>
                 <div>
                   <span className="block text-slate-400">Avg. Response</span>
-                  <span className="font-semibold text-slate-800">
-                    {car.sellerResponseTime}
-                  </span>
+                  <span className="font-semibold text-slate-800">{car.sellerResponseTime}</span>
                 </div>
               </div>
 
@@ -235,7 +201,6 @@ async function CarDetailContent({
               </div>
             </div>
 
-            {/* WhatsApp Contact Card */}
             <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                 Interested in this car?
@@ -244,8 +209,7 @@ async function CarDetailContent({
                 Chat with the seller on WhatsApp
               </h3>
               <p className="mt-2 text-sm text-slate-600">
-                Ask about availability, condition, viewing, or price. Your
-                message will include this car&apos;s details.
+                Ask about availability, condition, viewing, or price. Your message will include this car&apos;s details.
               </p>
               <a
                 href={waUrl}
@@ -266,17 +230,11 @@ async function CarDetailContent({
         </aside>
       </div>
 
-      {/* Similar Vehicles */}
       {similarCars.length > 0 && (
         <section className="mt-14 border-t border-slate-200 pt-10">
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-slate-950">
-              Similar Vehicles You May Like
-            </h2>
-            <Link
-              href="/"
-              className="text-xs font-semibold text-sky-600 hover:text-sky-700"
-            >
+            <h2 className="text-xl font-bold text-slate-950">Similar Vehicles You May Like</h2>
+            <Link href="/" className="text-xs font-semibold text-sky-600 hover:text-sky-700">
               View All Inventory →
             </Link>
           </div>

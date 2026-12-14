@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -7,10 +7,7 @@ import {
   deleteListingAction,
   updateListingAction,
 } from "@/app/actions";
-import {
-  formatCurrency,
-  formatMileage,
-} from "@/lib/format";
+import { formatCurrency, formatMileage } from "@/lib/format";
 import type { CarListing, ListingStatus } from "@/lib/types";
 
 export function DashboardClient({
@@ -19,9 +16,7 @@ export function DashboardClient({
   initialListings: CarListing[];
 }) {
   const [listings, setListings] = useState(initialListings);
-  const [sellerFilter, setSellerFilter] = useState<"all" | "dealer" | "private">(
-    "all"
-  );
+  const [sellerFilter, setSellerFilter] = useState<"all" | "dealer" | "private">("all");
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -41,10 +36,8 @@ export function DashboardClient({
     startTransition(async () => {
       const res = await updateListingAction(id, { status });
       if (res.ok && res.data) {
-        setListings((prev) =>
-          prev.map((item) => (item.id === id ? res.data! : item))
-        );
-        setFeedback(Updated status to .);
+        setListings((prev) => prev.map((item) => (item.id === id ? res.data! : item)));
+        setFeedback(`Updated status to ${status}.`);
       } else if (res.error) {
         setFeedback(res.error);
       }
@@ -58,11 +51,9 @@ export function DashboardClient({
     startTransition(async () => {
       const res = await updateListingAction(id, { price: num });
       if (res.ok && res.data) {
-        setListings((prev) =>
-          prev.map((item) => (item.id === id ? res.data! : item))
-        );
+        setListings((prev) => prev.map((item) => (item.id === id ? res.data! : item)));
         setEditingPriceId(null);
-        setFeedback(Updated asking price to .);
+        setFeedback(`Updated asking price to ${formatCurrency(num)}.`);
       } else if (res.error) {
         setFeedback(res.error);
       }
@@ -70,13 +61,13 @@ export function DashboardClient({
   };
 
   const handleDelete = (id: string, title: string) => {
-    if (!confirm(Delete ""? This cannot be undone.)) return;
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
     setFeedback(null);
     startTransition(async () => {
       const res = await deleteListingAction(id);
       if (res.ok) {
         setListings((prev) => prev.filter((item) => item.id !== id));
-        setFeedback(Removed listing "".);
+        setFeedback(`Removed listing "${title}".`);
       } else if (res.error) {
         setFeedback(res.error);
       }
@@ -85,7 +76,6 @@ export function DashboardClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
@@ -95,8 +85,7 @@ export function DashboardClient({
             Listing Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage your vehicle listings. Public visitors can browse cars and
-            contact you via WhatsApp.
+            Manage your vehicle listings. Public visitors can browse cars and contact you via WhatsApp.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -117,44 +106,25 @@ export function DashboardClient({
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Active Listings
-          </span>
-          <p className="mt-2 text-3xl font-extrabold text-slate-950">
-            {availableCars.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {listings.length} total listings
-          </p>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Listings</span>
+          <p className="mt-2 text-3xl font-extrabold text-slate-950">{availableCars.length}</p>
+          <p className="mt-1 text-xs text-slate-500">{listings.length} total listings</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Active Inventory Value
-          </span>
-          <p className="mt-2 text-3xl font-extrabold text-slate-950">
-            {formatCurrency(totalValue)}
-          </p>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Inventory Value</span>
+          <p className="mt-2 text-3xl font-extrabold text-slate-950">{formatCurrency(totalValue)}</p>
           <p className="mt-1 text-xs text-slate-500">Based on available cars</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Reserved
-          </span>
-          <p className="mt-2 text-3xl font-extrabold text-amber-600">
-            {reservedCount}
-          </p>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Reserved</span>
+          <p className="mt-2 text-3xl font-extrabold text-amber-600">{reservedCount}</p>
           <p className="mt-1 text-xs text-slate-500">Awaiting completion</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Sold
-          </span>
-          <p className="mt-2 text-3xl font-extrabold text-emerald-600">
-            {soldCount}
-          </p>
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Sold</span>
+          <p className="mt-2 text-3xl font-extrabold text-emerald-600">{soldCount}</p>
           <p className="mt-1 text-xs text-slate-500">Marked as sold</p>
         </div>
       </div>
@@ -165,26 +135,24 @@ export function DashboardClient({
         </div>
       )}
 
-      {/* Filter */}
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
-        <h2 className="text-sm font-bold text-slate-950">
-          Inventory ({filteredListings.length})
-        </h2>
+        <h2 className="text-sm font-bold text-slate-950">Inventory ({filteredListings.length})</h2>
         <div className="flex gap-1.5">
           {(["all", "dealer", "private"] as const).map((type) => (
             <button
               key={type}
               type="button"
               onClick={() => setSellerFilter(type)}
-              className={ounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition }
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                sellerFilter === type ? "bg-sky-100 text-sky-900" : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
             >
-              {type === "all" ? "All" : ${type}s}
+              {type === "all" ? "All" : `${type}s`}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Inventory Table */}
       <div className="mt-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
@@ -207,10 +175,7 @@ export function DashboardClient({
                       className="h-12 w-18 rounded-lg bg-slate-950 object-cover"
                     />
                     <div>
-                      <Link
-                        href={/cars/}
-                        className="font-bold text-slate-950 hover:text-sky-700"
-                      >
+                      <Link href={`/cars/${car.id}`} className="font-bold text-slate-950 hover:text-sky-700">
                         {car.title}
                       </Link>
                       <p className="text-xs text-slate-500">
@@ -220,12 +185,8 @@ export function DashboardClient({
                   </div>
                 </td>
                 <td className="p-4">
-                  <span className="block font-medium text-slate-800">
-                    {car.sellerName}
-                  </span>
-                  <span className="text-xs capitalize text-slate-500">
-                    {car.sellerType}
-                  </span>
+                  <span className="block font-medium text-slate-800">{car.sellerName}</span>
+                  <span className="text-xs capitalize text-slate-500">{car.sellerType}</span>
                 </td>
                 <td className="p-4">
                   {editingPriceId === car.id ? (
@@ -254,9 +215,7 @@ export function DashboardClient({
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-950">
-                        {formatCurrency(car.price)}
-                      </span>
+                      <span className="font-bold text-slate-950">{formatCurrency(car.price)}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -274,13 +233,14 @@ export function DashboardClient({
                   <select
                     disabled={isPending}
                     value={car.status}
-                    onChange={(e) =>
-                      handleStatusChange(
-                        car.id,
-                        e.target.value as ListingStatus
-                      )
-                    }
-                    className={ounded-lg border px-2.5 py-1.5 text-xs font-bold capitalize focus:outline-none }
+                    onChange={(e) => handleStatusChange(car.id, e.target.value as ListingStatus)}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold capitalize focus:outline-none ${
+                      car.status === "available"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : car.status === "reserved"
+                          ? "border-amber-200 bg-amber-50 text-amber-800"
+                          : "border-rose-200 bg-rose-50 text-rose-800"
+                    }`}
                   >
                     <option value="available">available</option>
                     <option value="reserved">reserved</option>
@@ -290,7 +250,7 @@ export function DashboardClient({
                 <td className="p-4 text-right">
                   <div className="inline-flex items-center gap-2">
                     <Link
-                      href={/cars/}
+                      href={`/cars/${car.id}`}
                       className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                     >
                       View
@@ -322,11 +282,8 @@ export function DashboardClient({
         </table>
       </div>
 
-      {/* Setup note */}
       <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-900 p-5 text-slate-300">
-        <p className="text-xs font-bold uppercase tracking-wider text-sky-400">
-          Owner setup
-        </p>
+        <p className="text-xs font-bold uppercase tracking-wider text-sky-400">Owner setup</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
           <li>
             Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">ADMIN_PASSWORD</code> to protect uploads and dashboard access.

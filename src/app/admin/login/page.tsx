@@ -1,16 +1,17 @@
-﻿import { adminLoginAction } from "@/app/actions";
+﻿import { Suspense } from "react";
+import { connection } from "next/server";
+import { adminLoginAction } from "@/app/actions";
 import { isAdminPasswordConfigured } from "@/lib/admin-auth";
 
-export default async function AdminLoginPage({
-  searchParams,
+function LoginForm({
+  nextPath,
+  hasError,
+  configured,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  nextPath: string;
+  hasError: boolean;
+  configured: boolean;
 }) {
-  const sp = await searchParams;
-  const hasError = sp.error === "1";
-  const nextPath = sp.next && sp.next.startsWith("/") ? sp.next : "/dashboard";
-  const configured = isAdminPasswordConfigured();
-
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -76,5 +77,36 @@ export default async function AdminLoginPage({
         </p>
       </div>
     </div>
+  );
+}
+
+async function AdminLoginContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  await connection();
+  const sp = await searchParams;
+  const hasError = sp.error === "1";
+  const nextPath = sp.next && sp.next.startsWith("/") ? sp.next : "/dashboard";
+  const configured = isAdminPasswordConfigured();
+  return <LoginForm nextPath={nextPath} hasError={hasError} configured={configured} />;
+}
+
+export default function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-4 py-12">
+          <div className="h-72 w-full max-w-md animate-pulse rounded-2xl bg-slate-200" />
+        </div>
+      }
+    >
+      <AdminLoginContent searchParams={searchParams} />
+    </Suspense>
   );
 }
