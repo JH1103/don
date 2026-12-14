@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
   adminLogoutAction,
+  changeAdminPasswordAction,
   deleteListingAction,
   updateListingAction,
 } from "@/app/actions";
@@ -12,8 +13,10 @@ import type { CarListing, ListingStatus } from "@/lib/types";
 
 export function DashboardClient({
   initialListings,
+  pwStatus,
 }: {
   initialListings: CarListing[];
+  pwStatus: string | null;
 }) {
   const [listings, setListings] = useState(initialListings);
   const [sellerFilter, setSellerFilter] = useState<"all" | "dealer" | "private">("all");
@@ -73,6 +76,17 @@ export function DashboardClient({
       }
     });
   };
+
+  const pwMessage =
+    pwStatus === "changed"
+      ? { tone: "ok" as const, text: "Password updated successfully." }
+      : pwStatus === "wrong_current"
+        ? { tone: "err" as const, text: "Current password is incorrect." }
+        : pwStatus === "mismatch"
+          ? { tone: "err" as const, text: "New password and confirmation do not match." }
+          : pwStatus === "too_short"
+            ? { tone: "err" as const, text: "New password must be at least 6 characters." }
+            : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -282,19 +296,96 @@ export function DashboardClient({
         </table>
       </div>
 
-      <div className="mt-10 rounded-2xl border border-slate-200 bg-slate-900 p-5 text-slate-300">
-        <p className="text-xs font-bold uppercase tracking-wider text-sky-400">Owner setup</p>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
-          <li>
-            Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">ADMIN_PASSWORD</code> to protect uploads and dashboard access.
-          </li>
-          <li>
-            Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">NEXT_PUBLIC_WHATSAPP_NUMBER</code> (digits only, international format, e.g. <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">60123456789</code>) so the &quot;Message on WhatsApp&quot; button goes to your number.
-          </li>
-          <li>
-            Listings are stored in <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">data/marketplace.json</code>.
-          </li>
-        </ul>
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-base font-bold text-slate-950">Change admin password</h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Update the password used to access the dashboard and add new cars.
+          </p>
+
+          {pwMessage && (
+            <div
+              className={`mt-4 rounded-xl px-4 py-2.5 text-xs font-semibold ${
+                pwMessage.tone === "ok"
+                  ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                  : "border border-rose-200 bg-rose-50 text-rose-700"
+              }`}
+            >
+              {pwMessage.text}
+            </div>
+          )}
+
+          <form action={changeAdminPasswordAction} className="mt-4 space-y-3">
+            <div>
+              <label htmlFor="currentPassword" className="mb-1 block text-xs font-semibold text-slate-700">
+                Current password
+              </label>
+              <input
+                id="currentPassword"
+                name="currentPassword"
+                type="password"
+                required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                placeholder="Enter current password"
+              />
+            </div>
+            <div>
+              <label htmlFor="newPassword" className="mb-1 block text-xs font-semibold text-slate-700">
+                New password
+              </label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                type="password"
+                required
+                minLength={6}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                placeholder="At least 6 characters"
+              />
+            </div>
+            <div>
+              <label htmlFor="confirmPassword" className="mb-1 block text-xs font-semibold text-slate-700">
+                Confirm new password
+              </label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                required
+                minLength={6}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                placeholder="Re-enter new password"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-slate-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Update password
+            </button>
+          </form>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-slate-900 p-6 text-slate-300">
+          <p className="text-xs font-bold uppercase tracking-wider text-sky-400">Owner setup</p>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-relaxed">
+            <li>
+              Default admin password is <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">admin123</code> (until you change it here).
+            </li>
+            <li>
+              You can also set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">ADMIN_PASSWORD</code> in your environment as the base password.
+            </li>
+            <li>
+              Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">NEXT_PUBLIC_WHATSAPP_NUMBER</code> (digits only, e.g. <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">60123456789</code>) so the WhatsApp button messages you.
+            </li>
+            <li>
+              Listings are stored in <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">data/marketplace.json</code>.
+            </li>
+          </ul>
+          <p className="mt-4 text-xs text-slate-400">
+            Tip: for local testing use <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">npm run dev</code> so the login session cookie works on http://localhost.
+          </p>
+        </div>
       </div>
     </div>
   );

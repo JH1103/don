@@ -5,9 +5,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createAdminSessionToken,
+  getEffectiveAdminPassword,
   isAdminAuthenticated,
   verifyAdminPassword,
 } from "@/lib/admin-auth";
+import { setStoredAdminPassword } from "@/lib/admin-password-store";
 import { ADMIN_COOKIE_NAME } from "@/lib/site-config";
 import { marketplaceRepo } from "@/lib/storage";
 import type {
@@ -38,7 +40,8 @@ export async function adminLoginAction(formData: FormData): Promise<void> {
   const password = String(formData.get("password") ?? "");
   const nextPath = String(formData.get("next") ?? "/dashboard");
 
-  if (!verifyAdminPassword(password)) {
+  const valid = await verifyAdminPassword(password);
+  if (!valid) {
     const safeNext = nextPath.startsWith("/") ? nextPath : "/dashboard";
     redirect(`/admin/login?error=1&next=${encodeURIComponent(safeNext)}`);
   }
@@ -61,6 +64,47 @@ export async function adminLogoutAction(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect("/");
+}
+
+export async function changeAdminPasswordAction(
+  formData: FormData
+): Promise<void> {
+  const authed = await isAdminAuthenticated();
+  if (!authed) {
+    redirect("/admin/login?next=/dashboard");
+  }
+
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (newPassword.length < 6) {
+    redirect("/dashboard?pw=too_short");
+  }
+  if (newPassword !== confirmPassword) {
+    redirect("/dashboard?pw=mismatch");
+  }
+
+  // Verify current password
+  const currentOk = await verifyAdminPassword(currentPassword);
+  if (!currentOk) {
+    redirect("/dashboard?pw=wrong_current");
+  }
+
+  await setStoredAdminPassword(newPassword);
+
+  // Re-issue session token (secret may derive from env; token remains valid, but refresh anyway)
+  const token = createAdminSessionToken();
+  const cookieStore = await cookies();
+  cookieStore.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+
+  redirect("/dashboard?pw=changed");
 }
 
 export async function createListingAction(

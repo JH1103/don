@@ -5,18 +5,27 @@ import { DashboardClient } from "@/components/DashboardClient";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { marketplaceRepo } from "@/lib/storage";
 
-async function DashboardLoader() {
+async function DashboardLoader({
+  searchParams,
+}: {
+  searchParams: Promise<{ pw?: string }>;
+}) {
   await connection();
   const authed = await isAdminAuthenticated();
   if (!authed) {
     redirect("/admin/login?next=/dashboard");
   }
+  const sp = await searchParams;
   const listings = await marketplaceRepo.getListings();
 
-  return <DashboardClient initialListings={listings} />;
+  return <DashboardClient initialListings={listings} pwStatus={sp.pw ?? null} />;
 }
 
-export default function DashboardPage() {
+export default function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pw?: string }>;
+}) {
   return (
     <Suspense
       fallback={
@@ -25,7 +34,7 @@ export default function DashboardPage() {
         </div>
       }
     >
-      <DashboardLoader />
+      <DashboardLoader searchParams={searchParams} />
     </Suspense>
   );
 }

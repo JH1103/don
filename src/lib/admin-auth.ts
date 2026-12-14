@@ -1,12 +1,18 @@
 ﻿import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { getStoredAdminPassword } from "./admin-password-store";
 import { ADMIN_COOKIE_NAME, getAdminPassword } from "./site-config";
 
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const DEFAULT_ADMIN_PASSWORD = "admin123";
 
 function getSecret(): string {
-  // Derive a stable secret from the admin password. For production, set ADMIN_SESSION_SECRET.
-  return process.env.ADMIN_SESSION_SECRET || getAdminPassword() || "apexlane-dev-secret-change-me";
+  // Derive a stable secret. For production, set ADMIN_SESSION_SECRET.
+  return (
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.ADMIN_PASSWORD ||
+    "apexlane-admin-session-secret"
+  );
 }
 
 function sign(payload: string): string {
@@ -53,23 +59,24 @@ export async function requireAdmin(): Promise<void> {
   }
 }
 
-export function isAdminPasswordConfigured(): boolean {
-  return getAdminPassword().length > 0;
+// Returns the effective admin password.
+// Priority: stored password (changed via admin page) > ADMIN_PASSWORD env > default "admin123"
+export async function getEffectiveAdminPassword(): Promise<string> {
+  const stored = await getStoredAdminPassword();
+  if (stored && stored.length > 0) return stored;
+  const env = getAdminPassword();
+  if (env && env.length > 0) return env;
+  return DEFAULT_ADMIN_PASSWORD;
 }
 
-export function verifyAdminPassword(password: string): boolean {
-  const configured = getAdminPassword();
-  if (!configured) {
-    // If no password configured, allow a default for local dev so the user isn't locked out.
-    // They should set ADMIN_PASSWORD in production.
-    return password === "admin123";
-  }
+export async function verifyAdminPassword(password: string): Promise<boolean> {
+  const configured = await getEffectiveAdminPassword();
   try {
     const a = Buffer.from(password);
     const b = Buffer.from(configured);
     if (a.length !== b.length) return false;
     return crypto.timingSafeEqual(a, b);
   } catch {
-    return false;
+    return password === configured;
   }
 }

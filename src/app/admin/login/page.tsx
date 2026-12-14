@@ -1,16 +1,14 @@
 ﻿import { Suspense } from "react";
 import { connection } from "next/server";
 import { adminLoginAction } from "@/app/actions";
-import { isAdminPasswordConfigured } from "@/lib/admin-auth";
+import { DEFAULT_ADMIN_PASSWORD } from "@/lib/admin-auth";
 
 function LoginForm({
   nextPath,
   hasError,
-  configured,
 }: {
   nextPath: string;
   hasError: boolean;
-  configured: boolean;
 }) {
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-7xl items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
@@ -28,15 +26,12 @@ function LoginForm({
           </p>
         </div>
 
-        {!configured && (
-          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            <p className="font-semibold">ADMIN_PASSWORD is not set.</p>
-            <p className="mt-1">
-              For local use the temporary password is <code className="font-mono">admin123</code>.
-              Set <code className="font-mono">ADMIN_PASSWORD</code> in your environment before deploying.
-            </p>
-          </div>
-        )}
+        <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+          <p className="font-semibold text-slate-900">Default password</p>
+          <p className="mt-1">
+            Use <code className="rounded bg-white px-1.5 py-0.5 font-mono text-slate-950">{DEFAULT_ADMIN_PASSWORD}</code> to sign in (you can change it after logging in).
+          </p>
+        </div>
 
         {hasError && (
           <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
@@ -72,8 +67,7 @@ function LoginForm({
         </form>
 
         <p className="mt-5 text-center text-xs text-slate-500">
-          Tip: set <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">ADMIN_PASSWORD</code> and{" "}
-          <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">NEXT_PUBLIC_WHATSAPP_NUMBER</code> in your environment.
+          After signing in you can add cars and change your password from the dashboard.
         </p>
       </div>
     </div>
@@ -89,8 +83,7 @@ async function AdminLoginContent({
   const sp = await searchParams;
   const hasError = sp.error === "1";
   const nextPath = sp.next && sp.next.startsWith("/") ? sp.next : "/dashboard";
-  const configured = isAdminPasswordConfigured();
-  return <LoginForm nextPath={nextPath} hasError={hasError} configured={configured} />;
+  return <LoginForm nextPath={nextPath} hasError={hasError} />;
 }
 
 export default function AdminLoginPage({
