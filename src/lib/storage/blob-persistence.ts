@@ -9,6 +9,7 @@ const BLOB_PATHNAME = process.env.MARKETPLACE_BLOB_PATH || "marketplace-db.json"
 const LOCAL_DB_FILE = path.join(process.cwd(), "data", "marketplace.json");
 
 type BlobAccess = "public" | "private";
+let resolvedAccess: BlobAccess | null = null;
 
 export function hasBlobConfig(): boolean {
   const hasToken = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
@@ -24,8 +25,12 @@ function getConfiguredAccess(): BlobAccess {
     : "public";
 }
 
-function isBlobAccess(value: string | undefined): value is BlobAccess {
-  return value === "public" || value === "private";
+function getAccessOrder(): BlobAccess[] {
+  const configured = getConfiguredAccess();
+  const fallback: BlobAccess = configured === "public" ? "private" : "public";
+  if (resolvedAccess === configured) return [configured, fallback];
+  if (resolvedAccess === fallback) return [fallback, configured];
+  return [configured, fallback];
 }
 
 function isValidDatabase(value: unknown): value is MarketplaceDatabase {
@@ -80,43 +85,46 @@ async function writeBlob(
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/json",
-    cacheControlMaxAge: 60,
+    cacheControlMaxAge: 0,
   });
 }
 
 export class VercelBlobPersistence implements MarketplacePersistence {
   async read(): Promise<MarketplaceDatabase> {
-    const configured = getConfiguredAccess();
-    const fallback: BlobAccess = configured === "public" ? "private" : "public";
-
-    for (const access of [configured, fallback]) {
+    for (const access of getAccessOrder()) {
       const existing = await readBlob(access);
-      if (existing) return existing;
+      if (existing) {
+        resolvedAccess = access;
+        return existing;
+      }
     }
 
     const initial = await loadInitialDatabase();
-    try {
-      await writeBlob(initial, configured);
-    } catch {
-      // If the store is configured with the other access level, retry once.
-      if (isBlobAccess(fallback) && fallback !== configured) {
-        await writeBlob(initial, fallback);
+    for (const access of getAccessOrder()) {
+      try {
+        await writeBlob(initial, access);
+        resolvedAccess = access;
+        return initial;
+      } catch {
+        // Try the other access mode.
       }
     }
     return initial;
   }
 
   async write(db: MarketplaceDatabase): Promise<void> {
-    const configured = getConfiguredAccess();
-    const fallback: BlobAccess = configured === "public" ? "private" : "public";
-    try {
-      await writeBlob(db, configured);
-    } catch (err) {
+    let lastError: unknown;
+    for (const access of getAccessOrder()) {
       try {
-        await writeBlob(db, fallback);
-      } catch {
-        throw err;
+        await writeBlob(db, access);
+        resolvedAccess = access;
+        return;
+      } catch (err) {
+        lastError = err;
       }
     }
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Failed to write marketplace data to Vercel Blob.");
   }
 }

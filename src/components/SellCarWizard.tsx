@@ -234,7 +234,8 @@ export function SellCarWizard() {
           return;
         }
 
-        router.push(`/cars/${res.data.id}`);
+        // Full navigation avoids stale client-router state on mobile after publish.
+        window.location.assign(`/cars/${res.data.id}`);
       } catch (err) {
         setError(
           err instanceof Error
