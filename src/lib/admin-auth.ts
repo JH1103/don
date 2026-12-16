@@ -28,15 +28,16 @@ export function createAdminSessionToken(): string {
 
 export function verifyAdminSessionToken(token: string | undefined | null): boolean {
   if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 3) return false;
-  const [role, expStr, sig] = parts;
-  const payload = `${role}:${expStr}`;
-  if (role !== "admin") return false;
+  const lastDot = token.lastIndexOf(".");
+  if (lastDot <= 0) return false;
+  const payload = token.slice(0, lastDot);
+  const sig = token.slice(lastDot + 1);
+  const [role, expStr] = payload.split(":");
+  if (role !== "admin" || !expStr || !sig) return false;
   const expected = sign(payload);
   try {
-    const a = Buffer.from(sig);
-    const b = Buffer.from(expected);
+    const a = Buffer.from(sig, "hex");
+    const b = Buffer.from(expected, "hex");
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
   } catch {
     return false;
