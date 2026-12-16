@@ -1,6 +1,7 @@
 ﻿import { Suspense } from "react";
 import { connection } from "next/server";
 import { DEFAULT_ADMIN_PASSWORD } from "@/lib/admin-auth";
+import { PasswordInput } from "@/components/PasswordInput";
 
 function LoginForm({
   nextPath,
@@ -46,13 +47,13 @@ function LoginForm({
             >
               Admin password
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               required
               autoFocus
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+              autoComplete="current-password"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
               placeholder="Enter admin password"
             />
           </div>

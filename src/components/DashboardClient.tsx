@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useState, useTransition } from "react";
 import {
   changeAdminPasswordAction,
@@ -319,12 +320,12 @@ export function DashboardClient({
               <label htmlFor="currentPassword" className="mb-1 block text-xs font-semibold text-slate-700">
                 Current password
               </label>
-              <input
+              <PasswordInput
                 id="currentPassword"
                 name="currentPassword"
-                type="password"
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                autoComplete="current-password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                 placeholder="Enter current password"
               />
             </div>
@@ -332,13 +333,12 @@ export function DashboardClient({
               <label htmlFor="newPassword" className="mb-1 block text-xs font-semibold text-slate-700">
                 New password
               </label>
-              <input
+              <PasswordInput
                 id="newPassword"
                 name="newPassword"
-                type="password"
                 required
-                minLength={6}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                 placeholder="At least 6 characters"
               />
             </div>
@@ -346,13 +346,12 @@ export function DashboardClient({
               <label htmlFor="confirmPassword" className="mb-1 block text-xs font-semibold text-slate-700">
                 Confirm new password
               </label>
-              <input
+              <PasswordInput
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
                 required
-                minLength={6}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none"
                 placeholder="Re-enter new password"
               />
             </div>
@@ -389,3 +388,4 @@ export function DashboardClient({
     </div>
   );
 }
+
