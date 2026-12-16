@@ -11,6 +11,7 @@ import type {
   InquiryStatus,
   MarketplaceDatabase,
 } from "../types";
+import type { MarketplacePersistence } from "./persistence";
 import type { MarketplaceRepository } from "./repository";
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -18,8 +19,6 @@ const LOCAL_DB_FILE = path.join(LOCAL_DATA_DIR, "marketplace.json");
 const TMP_DB_FILE = path.join(os.tmpdir(), "apexlane-marketplace.json");
 
 let writeQueue: Promise<unknown> = Promise.resolve();
-let resolvedDbFile: string | null = null;
-let memoryDbFallback: MarketplaceDatabase | null = null;
 
 function isValidDatabase(value: unknown): value is MarketplaceDatabase {
   if (!value || typeof value !== "object") return false;
@@ -75,77 +74,80 @@ function enqueueWrite<T>(fn: () => Promise<T>): Promise<T> {
   return next;
 }
 
-async function ensureDbFile(): Promise<MarketplaceDatabase> {
-  if (memoryDbFallback) {
-    return memoryDbFallback;
-  }
+export class LocalJsonPersistence implements MarketplacePersistence {
+  private resolvedDbFile: string | null = null;
+  private memoryDbFallback: MarketplaceDatabase | null = null;
 
-  if (resolvedDbFile) {
-    const existing = await tryReadJson(resolvedDbFile);
-    if (existing) return existing;
-  }
-
-  // Prefer writable local data/marketplace.json in self-hosted / local dev
-  const localExisting = await tryReadJson(LOCAL_DB_FILE);
-  try {
-    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
-    await fs.access(LOCAL_DATA_DIR, fsConstants.W_OK);
-    if (localExisting) {
-      resolvedDbFile = LOCAL_DB_FILE;
-      return localExisting;
+  async read(): Promise<MarketplaceDatabase> {
+    if (this.memoryDbFallback) {
+      return this.memoryDbFallback;
     }
-    const seeded = structuredClone(SEED_DATABASE);
-    await writeFileWithRetry(LOCAL_DB_FILE, JSON.stringify(seeded, null, 2));
-    resolvedDbFile = LOCAL_DB_FILE;
-    return seeded;
-  } catch (err) {
-    if (!isReadOnlyError(err)) {
-      throw err;
+
+    if (this.resolvedDbFile) {
+      const existing = await tryReadJson(this.resolvedDbFile);
+      if (existing) return existing;
     }
-  }
 
-  // Fallback to OS temp directory on read-only serverless hosts (e.g. Vercel /var/task)
-  const tmpExisting = await tryReadJson(TMP_DB_FILE);
-  if (tmpExisting) {
-    resolvedDbFile = TMP_DB_FILE;
-    return tmpExisting;
-  }
-
-  const initialData = localExisting
-    ? structuredClone(localExisting)
-    : structuredClone(SEED_DATABASE);
-
-  try {
-    await writeFileWithRetry(TMP_DB_FILE, JSON.stringify(initialData, null, 2));
-    resolvedDbFile = TMP_DB_FILE;
-    return initialData;
-  } catch {
-    memoryDbFallback = initialData;
-    return memoryDbFallback;
-  }
-}
-
-async function saveDbFile(db: MarketplaceDatabase): Promise<void> {
-  if (memoryDbFallback) {
-    memoryDbFallback = db;
-    return;
-  }
-
-  const payload = JSON.stringify(db, null, 2);
-  const targetFile = resolvedDbFile ?? LOCAL_DB_FILE;
-
-  try {
-    await writeFileWithRetry(targetFile, payload);
-    resolvedDbFile = targetFile;
-  } catch (err) {
-    if (!isReadOnlyError(err)) {
-      throw err;
-    }
+    const localExisting = await tryReadJson(LOCAL_DB_FILE);
     try {
-      await writeFileWithRetry(TMP_DB_FILE, payload);
-      resolvedDbFile = TMP_DB_FILE;
+      await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+      await fs.access(LOCAL_DATA_DIR, fsConstants.W_OK);
+      if (localExisting) {
+        this.resolvedDbFile = LOCAL_DB_FILE;
+        return localExisting;
+      }
+      const seeded = structuredClone(SEED_DATABASE);
+      await writeFileWithRetry(LOCAL_DB_FILE, JSON.stringify(seeded, null, 2));
+      this.resolvedDbFile = LOCAL_DB_FILE;
+      return seeded;
+    } catch (err) {
+      if (!isReadOnlyError(err)) {
+        throw err;
+      }
+    }
+
+    const tmpExisting = await tryReadJson(TMP_DB_FILE);
+    if (tmpExisting) {
+      this.resolvedDbFile = TMP_DB_FILE;
+      return tmpExisting;
+    }
+
+    const initialData = localExisting
+      ? structuredClone(localExisting)
+      : structuredClone(SEED_DATABASE);
+
+    try {
+      await writeFileWithRetry(TMP_DB_FILE, JSON.stringify(initialData, null, 2));
+      this.resolvedDbFile = TMP_DB_FILE;
+      return initialData;
     } catch {
-      memoryDbFallback = db;
+      this.memoryDbFallback = initialData;
+      return this.memoryDbFallback;
+    }
+  }
+
+  async write(db: MarketplaceDatabase): Promise<void> {
+    if (this.memoryDbFallback) {
+      this.memoryDbFallback = db;
+      return;
+    }
+
+    const payload = JSON.stringify(db, null, 2);
+    const targetFile = this.resolvedDbFile ?? LOCAL_DB_FILE;
+
+    try {
+      await writeFileWithRetry(targetFile, payload);
+      this.resolvedDbFile = targetFile;
+    } catch (err) {
+      if (!isReadOnlyError(err)) {
+        throw err;
+      }
+      try {
+        await writeFileWithRetry(TMP_DB_FILE, payload);
+        this.resolvedDbFile = TMP_DB_FILE;
+      } catch {
+        this.memoryDbFallback = db;
+      }
     }
   }
 }
@@ -243,22 +245,25 @@ export function filterAndSortListings(
 }
 
 export class JsonMarketplaceRepository implements MarketplaceRepository {
+  constructor(
+    private readonly persistence: MarketplacePersistence = new LocalJsonPersistence()
+  ) {}
+
   async getListings(filters?: CarFilterParams): Promise<CarListing[]> {
-    const db = await ensureDbFile();
+    const db = await this.persistence.read();
     return filterAndSortListings(db.listings, filters);
   }
 
   async getListingById(id: string): Promise<CarListing | null> {
-    const db = await ensureDbFile();
+    const db = await this.persistence.read();
     return db.listings.find((car) => car.id === id) ?? null;
   }
 
   async createListing(input: CreateListingInput): Promise<CarListing> {
     return enqueueWrite(async () => {
-      const db = await ensureDbFile();
-      const baseSlug = slugify(
-        `${input.make}-${input.model}-${input.year}`
-      ) || "vehicle";
+      const db = await this.persistence.read();
+      const baseSlug =
+        slugify(`${input.make}-${input.model}-${input.year}`) || "vehicle";
       const suffix = Math.random().toString(36).slice(2, 6);
       const id = `${baseSlug}-${suffix}`;
 
@@ -315,7 +320,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
       };
 
       db.listings.unshift(newListing);
-      await saveDbFile(db);
+      await this.persistence.write(db);
       return newListing;
     });
   }
@@ -325,7 +330,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
     patch: Partial<Pick<CarListing, "status" | "price" | "featured">>
   ): Promise<CarListing | null> {
     return enqueueWrite(async () => {
-      const db = await ensureDbFile();
+      const db = await this.persistence.read();
       const idx = db.listings.findIndex((car) => car.id === id);
       if (idx === -1) return null;
 
@@ -333,25 +338,25 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
         ...db.listings[idx],
         ...patch,
       };
-      await saveDbFile(db);
+      await this.persistence.write(db);
       return db.listings[idx];
     });
   }
 
   async deleteListing(id: string): Promise<boolean> {
     return enqueueWrite(async () => {
-      const db = await ensureDbFile();
+      const db = await this.persistence.read();
       const initialLength = db.listings.length;
       db.listings = db.listings.filter((car) => car.id !== id);
       if (db.listings.length === initialLength) return false;
       db.inquiries = db.inquiries.filter((inq) => inq.carId !== id);
-      await saveDbFile(db);
+      await this.persistence.write(db);
       return true;
     });
   }
 
   async getInquiries(carId?: string): Promise<Inquiry[]> {
-    const db = await ensureDbFile();
+    const db = await this.persistence.read();
     const list = carId
       ? db.inquiries.filter((inq) => inq.carId === carId)
       : db.inquiries;
@@ -363,7 +368,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
 
   async createInquiry(input: CreateInquiryInput): Promise<Inquiry | null> {
     return enqueueWrite(async () => {
-      const db = await ensureDbFile();
+      const db = await this.persistence.read();
       const car = db.listings.find((item) => item.id === input.carId);
       if (!car) return null;
 
@@ -384,7 +389,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
       };
 
       db.inquiries.unshift(inquiry);
-      await saveDbFile(db);
+      await this.persistence.write(db);
       return inquiry;
     });
   }
@@ -394,7 +399,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
     status: InquiryStatus
   ): Promise<Inquiry | null> {
     return enqueueWrite(async () => {
-      const db = await ensureDbFile();
+      const db = await this.persistence.read();
       const idx = db.inquiries.findIndex((inq) => inq.id === id);
       if (idx === -1) return null;
 
@@ -402,7 +407,7 @@ export class JsonMarketplaceRepository implements MarketplaceRepository {
         ...db.inquiries[idx],
         status,
       };
-      await saveDbFile(db);
+      await this.persistence.write(db);
       return db.inquiries[idx];
     });
   }

@@ -1,16 +1,15 @@
-﻿import { cacheLife, cacheTag } from "next/cache";
+﻿import type { CarFilterParams, CarListing } from "../types";
+import { AdaptivePersistence } from "./adaptive-persistence";
 import { JsonMarketplaceRepository } from "./json-adapter";
-import type { CarFilterParams, CarListing } from "../types";
 import type { MarketplaceRepository } from "./repository";
 
 /**
  * Active storage adapter.
- * Defaults to local JSON file persistence (`data/marketplace.json`) with zero setup.
- * Swap this instance to a Postgres / Prisma / Supabase implementation of
- * `MarketplaceRepository` without changing UI or action contracts.
+ * Uses Vercel Blob when it is connected; otherwise uses local JSON persistence
+ * for self-hosted / local development. UI and action contracts stay unchanged.
  */
 export const marketplaceRepo: MarketplaceRepository =
-  new JsonMarketplaceRepository();
+  new JsonMarketplaceRepository(new AdaptivePersistence());
 
 export async function getCachedListings(
   filters?: CarFilterParams
