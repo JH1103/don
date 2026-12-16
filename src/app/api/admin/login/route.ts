@@ -5,6 +5,14 @@ import {
 } from "@/lib/admin-auth";
 import { ADMIN_COOKIE_NAME } from "@/lib/site-config";
 
+function getOrigin(request: Request): string {
+  const proto = request.headers.get("x-forwarded-proto") ?? "https";
+  const host =
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (host) return `${proto}://${host}`;
+  return new URL(request.url).origin;
+}
+
 function isSecureRequest(request: Request): boolean {
   const proto = request.headers.get("x-forwarded-proto");
   if (proto === "https") return true;
@@ -19,17 +27,18 @@ export async function POST(request: Request) {
   const password = String(form.get("password") ?? "");
   const nextPathRaw = String(form.get("next") ?? "/dashboard");
   const nextPath = nextPathRaw.startsWith("/") ? nextPathRaw : "/dashboard";
+  const origin = getOrigin(request);
 
   const valid = await verifyAdminPassword(password);
   if (!valid) {
-    const url = new URL("/admin/login", request.url);
+    const url = new URL("/admin/login", origin);
     url.searchParams.set("error", "1");
     url.searchParams.set("next", nextPath);
     return NextResponse.redirect(url, 303);
   }
 
   const token = createAdminSessionToken();
-  const dest = new URL(nextPath, request.url);
+  const dest = new URL(nextPath, origin);
   const res = NextResponse.redirect(dest, 303);
   res.cookies.set(ADMIN_COOKIE_NAME, token, {
     httpOnly: true,
