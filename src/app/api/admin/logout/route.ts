@@ -1,17 +1,14 @@
-﻿import { NextResponse } from "next/server";
+﻿import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { ADMIN_COOKIE_NAME } from "@/lib/site-config";
+import { adminLogoutAction } from "@/app/actions";
 
-function getOrigin(request: Request): string {
-  const proto = request.headers.get("x-forwarded-proto") ?? "https";
-  const host =
-    request.headers.get("x-forwarded-host") ?? request.headers.get("host");
-  if (host) return `${proto}://${host}`;
-  return new URL(request.url).origin;
+export async function POST() {
+  // Keep route handler for compatibility, but delegate to the same cookie clearing path.
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE_NAME);
+  redirect("/");
 }
 
-export async function POST(request: Request) {
-  const origin = getOrigin(request);
-  const res = NextResponse.redirect(new URL("/", origin), 303);
-  res.cookies.delete(ADMIN_COOKIE_NAME);
-  return res;
-}
+// Also support server-action style POST imports if needed.
+export { adminLogoutAction as action };

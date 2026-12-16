@@ -1,5 +1,6 @@
 ﻿import { Suspense } from "react";
 import { connection } from "next/server";
+import { adminLoginAction } from "@/app/actions";
 import { DEFAULT_ADMIN_PASSWORD } from "@/lib/admin-auth";
 
 function LoginForm({
@@ -37,7 +38,7 @@ function LoginForm({
           </div>
         )}
 
-        <form action="/api/admin/login" method="post" className="space-y-4">
+        <form action={adminLoginAction} className="space-y-4">
           <input type="hidden" name="next" value={nextPath} />
           <div>
             <label
