@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { createListingAction } from "@/app/actions";
 import { formatCurrency, formatMileage } from "@/lib/format";
 import type {
@@ -79,8 +79,12 @@ export function SellCarWizard() {
   ]);
 
   // Step 3: Media & Description
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const [primaryImage, setPrimaryImage] = useState(STUDIO_PRESETS[0].url);
   const [customImageUrl, setCustomImageUrl] = useState("");
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
   const [features, setFeatures] = useState<string[]>([
     "Adaptive Cruise Control",
     "360 Surround Camera",
@@ -98,11 +102,70 @@ export function SellCarWizard() {
     );
   };
 
-  const resolvedImages = [
-    customImageUrl.trim() || primaryImage,
-    "/cars/studio-cockpit.svg",
-    "/cars/studio-detail.svg",
-  ];
+  const coverImage =
+    customImageUrl.trim() || uploadedImages[0] || primaryImage;
+
+  const resolvedImages = Array.from(
+    new Set([
+      ...(customImageUrl.trim() ? [customImageUrl.trim()] : []),
+      ...uploadedImages,
+      ...(customImageUrl.trim() || uploadedImages.length > 0
+        ? []
+        : [primaryImage]),
+      "/cars/studio-cockpit.svg",
+      "/cars/studio-detail.svg",
+    ])
+  );
+
+  const uploadImageFiles = async (files: FileList | null) => {
+    const selected = Array.from(files ?? []);
+    if (selected.length === 0) return;
+
+    setIsUploading(true);
+    setError(null);
+
+    try {
+      const uploaded: string[] = [];
+      for (const file of selected) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("/api/admin/upload-image", {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          url?: string;
+          error?: string;
+        };
+
+        if (!response.ok) {
+          throw new Error(data.error ?? `Could not upload ${file.name}.`);
+        }
+        if (data.url) uploaded.push(data.url);
+      }
+
+      setUploadedImages((prev) => [...prev, ...uploaded]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Image upload failed. Please try again."
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const removeUploadedImage = (index: number) => {
+    const removed = uploadedImages[index];
+    setUploadedImages((prev) => prev.filter((_, i) => i !== index));
+    if (customImageUrl === removed) setCustomImageUrl("");
+  };
+
+  const setUploadedImageAsCover = (url: string) => {
+    setCustomImageUrl(url);
+  };
 
   const validateStep = (targetStep: number): boolean => {
     setError(null);
@@ -618,7 +681,9 @@ export function SellCarWizard() {
                     type="button"
                     onClick={() => setPrimaryImage(preset.url)}
                     className={`overflow-hidden rounded-xl border-2 text-left transition ${
-                      primaryImage === preset.url && !customImageUrl
+                      primaryImage === preset.url &&
+                      !customImageUrl &&
+                      uploadedImages.length === 0
                         ? "border-sky-500 ring-2 ring-sky-500/20"
                         : "border-slate-200 hover:border-slate-300"
                     }`}
@@ -647,6 +712,112 @@ export function SellCarWizard() {
                 placeholder="https://images.example.com/my-car.jpg"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:bg-white focus:outline-none"
               />
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Upload Real Photos
+              </label>
+              <p className="mb-3 text-[11px] leading-relaxed text-slate-500">
+                Choose photos from your phone gallery or computer folder. On a
+                phone, “Open Camera” launches the camera so you can take a photo
+                directly. On a computer it opens the file picker.
+              </p>
+
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  const input = e.currentTarget;
+                  void uploadImageFiles(input.files).finally(() => {
+                    input.value = "";
+                  });
+                }}
+              />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => {
+                  const input = e.currentTarget;
+                  void uploadImageFiles(input.files).finally(() => {
+                    input.value = "";
+                  });
+                }}
+              />
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => galleryInputRef.current?.click()}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 disabled:opacity-50"
+                >
+                  Choose From Gallery / Files
+                </button>
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="rounded-xl bg-slate-950 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+                >
+                  Open Camera
+                </button>
+              </div>
+
+              {isUploading && (
+                <p className="mt-3 text-xs font-semibold text-sky-700">
+                  Uploading photo...
+                </p>
+              )}
+
+              {uploadedImages.length > 0 && (
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {uploadedImages.map((url, index) => {
+                    const isCover = url === coverImage;
+                    return (
+                      <div
+                        key={`${url}-${index}`}
+                        className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                      >
+                        <img
+                          src={url}
+                          alt={`Uploaded car photo ${index + 1}`}
+                          className="aspect-[16/10] w-full bg-slate-950 object-cover"
+                        />
+                        <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+                          <span className="truncate text-[10px] font-semibold text-slate-600">
+                            {isCover ? "Cover photo" : `Photo ${index + 1}`}
+                          </span>
+                          <div className="flex shrink-0 gap-1">
+                            {!isCover && (
+                              <button
+                                type="button"
+                                onClick={() => setUploadedImageAsCover(url)}
+                                className="rounded-md bg-sky-50 px-1.5 py-1 text-[10px] font-bold text-sky-800 hover:bg-sky-100"
+                              >
+                                Cover
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => removeUploadedImage(index)}
+                              className="rounded-md bg-rose-50 px-1.5 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div>
