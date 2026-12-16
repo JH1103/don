@@ -16,7 +16,11 @@ function getOrigin(request: Request): string {
 function isSecureRequest(request: Request): boolean {
   const proto = request.headers.get("x-forwarded-proto");
   if (proto === "https") return true;
-  if (proto === "http") return false;
+  if (proto === "http") {
+    const host = (request.headers.get("host") ?? "").toLowerCase();
+    if (host.startsWith("localhost") || host.startsWith("127.0.0.1")) return false;
+    return false;
+  }
   const host = (request.headers.get("host") ?? "").toLowerCase();
   if (host.startsWith("localhost") || host.startsWith("127.0.0.1")) return false;
   return process.env.NODE_ENV === "production";
@@ -47,5 +51,6 @@ export async function POST(request: Request) {
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
+  res.headers.set("Cache-Control", "no-store");
   return res;
 }
