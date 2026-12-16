@@ -47,8 +47,9 @@ export function verifyAdminSessionToken(token: string | undefined | null): boole
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
-  // TEMP: login bypassed at user request so admin dashboard is publicly accessible.
-  return true;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+  return verifyAdminSessionToken(token);
 }
 
 export async function requireAdmin(): Promise<void> {
