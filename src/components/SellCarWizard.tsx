@@ -105,17 +105,17 @@ export function SellCarWizard() {
   const coverImage =
     customImageUrl.trim() || uploadedImages[0] || primaryImage;
 
-  const resolvedImages = Array.from(
-    new Set([
-      ...(customImageUrl.trim() ? [customImageUrl.trim()] : []),
-      ...uploadedImages,
-      ...(customImageUrl.trim() || uploadedImages.length > 0
-        ? []
-        : [primaryImage]),
-      "/cars/studio-cockpit.svg",
-      "/cars/studio-detail.svg",
-    ])
-  );
+  const hasCustomPhotos =
+    Boolean(customImageUrl.trim()) || uploadedImages.length > 0;
+
+  const resolvedImages = hasCustomPhotos
+    ? Array.from(
+        new Set([
+          ...(customImageUrl.trim() ? [customImageUrl.trim()] : []),
+          ...uploadedImages,
+        ])
+      )
+    : [primaryImage];
 
   const uploadImageFiles = async (files: FileList | null) => {
     const selected = Array.from(files ?? []);
