@@ -11,6 +11,8 @@ import {
 import { formatCurrency, formatMileage } from "@/lib/format";
 import type { CarListing, ListingStatus } from "@/lib/types";
 
+type Feedback = { tone: "success" | "error" | "info"; text: string };
+
 export function DashboardClient({
   initialListings,
   pwStatus,
@@ -22,7 +24,8 @@ export function DashboardClient({
   const [sellerFilter, setSellerFilter] = useState<"all" | "dealer" | "private">("all");
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const availableCars = listings.filter((c) => c.status === "available");
@@ -40,9 +43,9 @@ export function DashboardClient({
       const res = await updateListingAction(id, { status });
       if (res.ok && res.data) {
         setListings((prev) => prev.map((item) => (item.id === id ? res.data! : item)));
-        setFeedback(`Updated status to ${status}.`);
+        setFeedback({ tone: "success", text: `Updated status to ${status}.` });
       } else if (res.error) {
-        setFeedback(res.error);
+        setFeedback({ tone: "error", text: res.error });
       }
     });
   };
@@ -56,23 +59,28 @@ export function DashboardClient({
       if (res.ok && res.data) {
         setListings((prev) => prev.map((item) => (item.id === id ? res.data! : item)));
         setEditingPriceId(null);
-        setFeedback(`Updated asking price to ${formatCurrency(num)}.`);
+        setFeedback({ tone: "success", text: `Updated asking price to ${formatCurrency(num)}.` });
       } else if (res.error) {
-        setFeedback(res.error);
+        setFeedback({ tone: "error", text: res.error });
       }
     });
   };
 
-  const handleDelete = (id: string, title: string) => {
-    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    const { id, title } = deleteTarget;
     setFeedback(null);
     startTransition(async () => {
       const res = await deleteListingAction(id);
       if (res.ok) {
         setListings((prev) => prev.filter((item) => item.id !== id));
-        setFeedback(`Removed listing "${title}".`);
-      } else if (res.error) {
-        setFeedback(res.error);
+        setDeleteTarget(null);
+        setFeedback({ tone: "success", text: `"${title}" was deleted successfully.` });
+      } else {
+        setFeedback({
+          tone: "error",
+          text: res.error ?? `Failed to delete "${title}". Please try again.`,
+        });
       }
     });
   };
@@ -144,8 +152,16 @@ export function DashboardClient({
       </div>
 
       {feedback && (
-        <div className="mt-5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-900">
-          {feedback}
+        <div
+          className={`mt-5 rounded-xl px-4 py-2.5 text-xs font-semibold ${
+            feedback.tone === "success"
+              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+              : feedback.tone === "error"
+                ? "border border-rose-200 bg-rose-50 text-rose-700"
+                : "border border-sky-200 bg-sky-50 text-sky-900"
+          }`}
+        >
+          {feedback.text}
         </div>
       )}
 
@@ -272,8 +288,8 @@ export function DashboardClient({
                     <button
                       type="button"
                       disabled={isPending}
-                      onClick={() => handleDelete(car.id, car.title)}
-                      className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                      onClick={() => setDeleteTarget({ id: car.id, title: car.title })}
+                      className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
                     >
                       Delete
                     </button>
@@ -295,6 +311,46 @@ export function DashboardClient({
           </tbody>
         </table>
       </div>
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-listing-title"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-rose-600">
+              Confirm delete
+            </p>
+            <h2 id="delete-listing-title" className="mt-2 text-lg font-bold text-slate-950">
+              Delete this listing?
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <span className="font-semibold text-slate-900">"{deleteTarget.title}"</span>{" "}
+              will be permanently removed. This cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={confirmDelete}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+              >
+                {isPending ? "Deleting..." : "Delete car"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
