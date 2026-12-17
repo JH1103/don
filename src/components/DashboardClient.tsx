@@ -374,7 +374,7 @@ export function DashboardClient({
               You can also set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">ADMIN_PASSWORD</code> in your environment as the base password.
             </li>
             <li>
-              Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">NEXT_PUBLIC_WHATSAPP_NUMBER</code> (digits only, e.g. <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">60123456789</code>) so the WhatsApp button messages you.
+              Set <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">NEXT_PUBLIC_WHATSAPP_NUMBER</code> (digits only, e.g. <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">60168940989</code>) so the WhatsApp button messages you.
             </li>
             <li>
               Listings are stored in <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-100">data/marketplace.json</code>.

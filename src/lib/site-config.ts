@@ -5,8 +5,8 @@ export function getAdminPassword(): string {
 }
 
 export function getWhatsappNumber(): string {
-  // Digits only, international format without '+', e.g. 60123456789
-  return (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "60123456789").replace(/[^\d]/g, "");
+  // Digits only, international format without '+', e.g. 60168940989
+  return (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "60168940989").replace(/[^\d]/g, "");
 }
 
 export function getWhatsappUrl(message: string): string {
